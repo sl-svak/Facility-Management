@@ -1,7 +1,16 @@
 (function () {
 
     // Data schématu předává PHP v bloku <script type="application/json"> (nevykonává se, CSP ho neblokuje)
-    let schema = JSON.parse(document.getElementById('schema-data').textContent);
+    // Odolné načtení: starší nebo poškozená data (objekt místo pole, prázdné položky) nesmí
+    // shodit celý editor, jinak by se struktura formuláře nezobrazila vůbec.
+    let schema = [];
+    try {
+        const raw = JSON.parse(document.getElementById('schema-data').textContent || '[]');
+        schema = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? Object.values(raw) : []);
+    } catch (err) {
+        console.error('Šablona formuláře: neplatná data schématu', err);
+    }
+    schema = schema.filter(f => f && typeof f === 'object');
 
     document.addEventListener("DOMContentLoaded", function() {
         schema.forEach(field => { if (!field.id) field.id = field.label; });
@@ -45,8 +54,8 @@
         }
 
         if (field.type === 'numeric_limit') {
-            let minStr = prompt("Upravte MINIMÁLNÍ povolenou hodnotu:", field.min !== null ? field.min : "");
-            let maxStr = prompt("Upravte MAXIMÁLNÍ povolenou hodnotu:", field.max !== null ? field.max : "");
+            let minStr = prompt("Upravte MINIMÁLNÍ povolenou hodnotu:", field.min != null ? field.min : "");
+            let maxStr = prompt("Upravte MAXIMÁLNÍ povolenou hodnotu:", field.max != null ? field.max : "");
             field.unit = prompt("Upravte jednotku:", field.unit || "");
             field.min = minStr !== "" ? parseFloat(minStr) : null;
             field.max = maxStr !== "" ? parseFloat(maxStr) : null;
@@ -92,7 +101,7 @@
 
             let extraInfo = '';
             if (field.type === 'numeric_limit') {
-                extraInfo = ` <span style="color: var(--warning); font-size:0.85em;">[Min: ${field.min !== null ? esc(field.min) : 'neomezeno'}, Max: ${field.max !== null ? esc(field.max) : 'neomezeno'} ${esc(field.unit)}]</span>`;
+                extraInfo = ` <span style="color: var(--warning); font-size:0.85em;">[Min: ${field.min != null ? esc(field.min) : 'neomezeno'}, Max: ${field.max != null ? esc(field.max) : 'neomezeno'} ${esc(field.unit)}]</span>`;
             } else if (field.type === 'meter_reading') {
                 extraInfo = ` <span style="color: var(--info); font-size:0.85em;">[Odečet: ${esc(field.unit)}]</span>`;
             }

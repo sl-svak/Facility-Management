@@ -93,6 +93,7 @@
     'module_tickets'          => ['Správa závad (tikety)', 'sledování a uzavírání závad zjištěných při kontrolách'],
     'module_external_audits'  => ['Externí revize a dodavatelé', 'revize externími firmami, termíny a PDF protokoly'],
     'module_output_templates' => ['Výstupní šablony', 'vlastní tiskové sestavy z vybraných parametrů zařízení'],
+    'module_site_plans'       => ['Situace (výkresy s vrstvami)', 'interaktivní prohlížeč výkresů areálu, vyhledání místností, zapínání vrstev'],
 ] as $modKey => $modInfo): ?>
             <label style="display: flex; align-items: center; cursor: pointer; font-weight: bold; color: var(--text-main); margin-top: 8px;">
                 <input type="checkbox" name="settings[<?= $modKey ?>]" value="1" <?= (($settings[$modKey] ?? '1') === '1') ? 'checked' : '' ?> style="transform: scale(1.3); margin-right: 12px;">

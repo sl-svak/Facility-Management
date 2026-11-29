@@ -180,6 +180,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         die('Bezpečnostní chyba: Neplatný původ požadavku (Cross-Origin).');
     }
 
+    // Překročení post_max_size: PHP zahodí celé $_POST (i CSRF token) – místo matoucí chyby tokenu
+    // řekneme uživateli, že je soubor příliš velký.
+    if (empty($_POST) && empty($_FILES) && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0
+        && stripos((string)($_SERVER['CONTENT_TYPE'] ?? ''), 'multipart/form-data') !== false) {
+        http_response_code(413);
+        die('
+            <div style="font-family: sans-serif; text-align: center; margin-top: 50px; color: #e74c3c;">
+                <h2 style="font-size: 2em; margin-bottom: 10px;">Soubor je příliš velký (413)</h2>
+                <p>Nahrávaný soubor přesahuje limit serveru (' . htmlspecialchars((string)ini_get('post_max_size'), ENT_QUOTES, 'UTF-8') . '). Data nebyla uložena.</p>
+                <p>Tip: podklad situace lze zkomprimovat do .gz (např. 7-Zip, formát gzip) a nahrát znovu.</p>
+                <a href="index.php?page=dashboard" style="display: inline-block; padding: 10px 20px; background: #34495e; color: white; text-decoration: none; border-radius: 4px; margin-top: 20px;">Zpět do aplikace</a>
+            </div>
+        ');
+    }
+
     $submittedToken = $_POST['csrf_token'] ?? '';
     if (!Security::verifyToken($submittedToken)) {
         http_response_code(403);
@@ -269,6 +284,16 @@ switch ($page) {
 
     case 'reports':                     Auth::requireRole(['admin', 'manager']); ReportController::index(); break;
     case 'report_generate':             Auth::requireRole(['admin', 'manager']); ReportController::generate(); break;
+
+    case 'site_plan':                   SitePlanController::view(); break;
+    case 'site_plan_file':              SitePlanController::file(); break;
+    case 'site_plan_save_view':         Auth::requireRole(['admin', 'manager']); SitePlanController::saveView(); break;
+    case 'site_plans_manage':           Auth::requireRole(['admin', 'manager']); SitePlanController::manage(); break;
+    case 'site_plan_create':            Auth::requireRole(['admin', 'manager']); SitePlanController::create(); break;
+    case 'site_plan_edit':              Auth::requireRole(['admin', 'manager']); SitePlanController::edit(); break;
+    case 'site_plan_update':            Auth::requireRole(['admin', 'manager']); SitePlanController::update(); break;
+    case 'site_plan_replace':           Auth::requireRole(['admin', 'manager']); SitePlanController::replace(); break;
+    case 'site_plan_delete':            Auth::requireRole(['admin', 'manager']); SitePlanController::delete(); break;
 
     case 'users':                       Auth::requireRole('admin'); UserController::index(); break;
     case 'user_create':                 Auth::requireRole('admin'); UserController::create(); break;

@@ -310,6 +310,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
                     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS site_plans (
+                        id INT AUTO_INCREMENT PRIMARY KEY,
+                        name VARCHAR(150) NOT NULL,
+                        department_id INT NULL,
+                        kind VARCHAR(10) NOT NULL DEFAULT 'svg',
+                        file_name VARCHAR(120) NULL,
+                        file_version INT NOT NULL DEFAULT 0,
+                        source_file_name VARCHAR(255) NULL,
+                        image_width INT NULL,
+                        image_height INT NULL,
+                        view_init VARCHAR(200) NULL,
+                        view_full VARCHAR(200) NULL,
+                        rooms_json MEDIUMTEXT NULL,
+                        room_layer VARCHAR(190) COLLATE utf8mb4_bin NULL,
+                        sort_order INT NOT NULL DEFAULT 0,
+                        is_active TINYINT(1) NOT NULL DEFAULT 1,
+                        created_by INT NULL,
+                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                        INDEX idx_site_plans_dept (department_id),
+                        FOREIGN KEY (department_id) REFERENCES departments(id) ON DELETE SET NULL,
+                        FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+                    CREATE TABLE IF NOT EXISTS site_plan_layers (
+                        id INT AUTO_INCREMENT PRIMARY KEY,
+                        plan_id INT NOT NULL,
+                        layer_key VARCHAR(20) NOT NULL,
+                        source_name VARCHAR(190) COLLATE utf8mb4_bin NOT NULL,
+                        name VARCHAR(190) NOT NULL,
+                        group_name VARCHAR(100) NOT NULL DEFAULT 'Ostatní',
+                        color VARCHAR(7) NULL,
+                        default_visible TINYINT(1) NOT NULL DEFAULT 1,
+                        show_in_panel TINYINT(1) NOT NULL DEFAULT 1,
+                        sort_order INT NOT NULL DEFAULT 0,
+                        element_count INT NOT NULL DEFAULT 0,
+                        is_present TINYINT(1) NOT NULL DEFAULT 1,
+                        UNIQUE KEY uq_site_plan_layer_src (plan_id, source_name),
+                        INDEX idx_site_plan_layer_key (plan_id, layer_key),
+                        FOREIGN KEY (plan_id) REFERENCES site_plans(id) ON DELETE CASCADE
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
                     CREATE TABLE IF NOT EXISTS settings (
                         setting_key VARCHAR(50) PRIMARY KEY,
                         setting_value TEXT NOT NULL
@@ -326,7 +368,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         ('module_inspections', '1'),
                         ('module_external_audits', '1'),
                         ('module_output_templates', '1'),
-                        ('module_tickets', '1');
+                        ('module_tickets', '1'),
+                        ('module_site_plans', '1');
 
                     INSERT IGNORE INTO audit_categories (name, default_interval_months, default_deadline_type, color_hex) VALUES
                         ('Revize elektro (do konce měsíce)', 12, 'month', '#2980b9'),
@@ -345,7 +388,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 }
 
-                foreach (['/assets/uploads', '/app/libs/mpdf/tmp'] as $dir) {
+                foreach (['/assets/uploads', '/assets/uploads/site_plans', '/app/libs/mpdf/tmp'] as $dir) {
                     if (!is_dir($baseDir . $dir)) {
                         @mkdir($baseDir . $dir, 0755, true);
                     }

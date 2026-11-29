@@ -8,6 +8,7 @@ $modInspections = SettingModel::isModuleEnabled('module_inspections');
 $modExternalAudits = SettingModel::isModuleEnabled('module_external_audits');
 $modOutputTemplates = SettingModel::isModuleEnabled('module_output_templates');
 $modTickets = SettingModel::isModuleEnabled('module_tickets');
+$modSitePlans = SettingModel::isModuleEnabled('module_site_plans');
 
 // 1. NAČTENÍ UŽIVATELSKÝCH PREFERENCÍ
 $userPrefs = ['theme' => 'auto', 'font_size' => 'normal', 'qr_mode' => 'auto'];
@@ -96,6 +97,13 @@ $currentPage = $_GET['page'] ?? 'dashboard';
                     <li><a href="index.php?page=output_templates" class="<?= (strpos((string)$currentPage, 'output_template') === 0) ? 'active' : '' ?>"><span class="material-symbols-outlined">description</span> <span class="text">Výstupní šablony</span></a></li>
                 <?php endif; ?>
                 <li><a href="index.php?page=reports" class="<?= ($currentPage === 'reports') ? 'active' : '' ?>"><span class="material-symbols-outlined">picture_as_pdf</span> <span class="text">PDF Reporty</span></a></li>
+            <?php endif; ?>
+
+            <?php if ($modSitePlans): ?>
+                <li><a href="index.php?page=site_plan" class="<?= ($currentPage === 'site_plan') ? 'active' : '' ?>"><span class="material-symbols-outlined">map</span> <span class="text">Situace</span></a></li>
+                <?php if (Auth::isManager()): ?>
+                    <li><a href="index.php?page=site_plans_manage" class="<?= (in_array($currentPage, ['site_plans_manage', 'site_plan_edit'], true)) ? 'active' : '' ?>"><span class="material-symbols-outlined">edit_location_alt</span> <span class="text">Správa situací</span></a></li>
+                <?php endif; ?>
             <?php endif; ?>
 
             <?php if ($modExternalAudits): ?>

@@ -90,6 +90,7 @@ try {
     $tAsset = $colType('assets', 'id');
     $tUser = $colType('users', 'id');
     $tForm = $colType('form_templates', 'id');
+    $tDept = $colType('departments', 'id');
 
     $statements = [
         "CREATE TABLE IF NOT EXISTS audit_categories (
@@ -172,6 +173,49 @@ try {
             FOREIGN KEY (source_form_template_id) REFERENCES form_templates(id) ON DELETE SET NULL,
             FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+
+        // Modul Situace (prohlížeč výkresů s vrstvami)
+        "CREATE TABLE IF NOT EXISTS site_plans (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            name VARCHAR(150) NOT NULL,
+            department_id $tDept NULL,
+            kind VARCHAR(10) NOT NULL DEFAULT 'svg',
+            file_name VARCHAR(120) NULL,
+            file_version INT NOT NULL DEFAULT 0,
+            source_file_name VARCHAR(255) NULL,
+            image_width INT NULL,
+            image_height INT NULL,
+            view_init VARCHAR(200) NULL,
+            view_full VARCHAR(200) NULL,
+            rooms_json MEDIUMTEXT NULL,
+            room_layer VARCHAR(190) COLLATE utf8mb4_bin NULL,
+            sort_order INT NOT NULL DEFAULT 0,
+            is_active TINYINT(1) NOT NULL DEFAULT 1,
+            created_by $tUser NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            INDEX idx_site_plans_dept (department_id),
+            FOREIGN KEY (department_id) REFERENCES departments(id) ON DELETE SET NULL,
+            FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+
+        "CREATE TABLE IF NOT EXISTS site_plan_layers (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            plan_id INT NOT NULL,
+            layer_key VARCHAR(20) NOT NULL,
+            source_name VARCHAR(190) COLLATE utf8mb4_bin NOT NULL,
+            name VARCHAR(190) NOT NULL,
+            group_name VARCHAR(100) NOT NULL DEFAULT 'Ostatní',
+            color VARCHAR(7) NULL,
+            default_visible TINYINT(1) NOT NULL DEFAULT 1,
+            show_in_panel TINYINT(1) NOT NULL DEFAULT 1,
+            sort_order INT NOT NULL DEFAULT 0,
+            element_count INT NOT NULL DEFAULT 0,
+            is_present TINYINT(1) NOT NULL DEFAULT 1,
+            UNIQUE KEY uq_site_plan_layer_src (plan_id, source_name),
+            INDEX idx_site_plan_layer_key (plan_id, layer_key),
+            FOREIGN KEY (plan_id) REFERENCES site_plans(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
     ];
 
     // Každý příkaz zvlášť: vícepříkazové exec() by chybu v druhém a dalším příkazu tiše ignorovalo.
@@ -184,7 +228,8 @@ try {
         ('module_inspections', '1'),
         ('module_external_audits', '1'),
         ('module_output_templates', '1'),
-        ('module_tickets', '1')");
+        ('module_tickets', '1'),
+        ('module_site_plans', '1')");
 
     // Výchozí kategorie se přidají jen do prázdné tabulky (opakované spuštění nevytvoří duplicity)
     if ((int)$pdo->query("SELECT COUNT(*) FROM audit_categories")->fetchColumn() === 0) {
@@ -198,6 +243,12 @@ try {
     $mpdfTmp = APP_ROOT . '/app/libs/mpdf/tmp';
     if (is_dir(dirname($mpdfTmp)) && !is_dir($mpdfTmp)) {
         @mkdir($mpdfTmp, 0755, true);
+    }
+
+    // E2) Úložiště podkladů situací (přístup chrání assets/uploads/.htaccess)
+    $sitePlanDir = APP_ROOT . '/assets/uploads/site_plans';
+    if (!is_dir($sitePlanDir)) {
+        @mkdir($sitePlanDir, 0755, true);
     }
 
     // F) Záznam o verzi 2.0

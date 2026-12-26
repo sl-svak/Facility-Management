@@ -51,7 +51,7 @@
                 </button>
                 <div class="custom-dropdown-content">
                     <div style="padding: 8px 12px; font-size: 0.85em; color: var(--text-muted); border-bottom: 1px solid var(--border-color); font-style: italic;">
-                        Nevyberete-li nic = Vidí celou firmu
+                        Technik nebo manažer bez úseku nevidí žádná zařízení. Administrátor vidí vždy celou firmu.
                     </div>
                     <?php foreach ($departments ?? [] as $dep): ?>
                         <label>
@@ -108,7 +108,7 @@
                                         <?= htmlspecialchars($u['department_name'], ENT_QUOTES, 'UTF-8') ?>
                                     </span>
                                 <?php else: ?>
-                                    <span style="color: var(--text-muted); font-size: 0.85em; font-style: italic;">Celo-firemní</span>
+                                    <span style="color: var(--text-muted); font-size: 0.85em; font-style: italic;"><?= $u['role'] === 'admin' ? 'Celá firma' : 'Bez úseku – nevidí zařízení' ?></span>
                                 <?php endif; ?>
                             </td>
                             <td>

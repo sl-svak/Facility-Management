@@ -234,6 +234,12 @@ class ExternalAuditController {
             die("Bezpečnostní chyba: Nemáte oprávnění k tomuto zařízení.");
         }
 
+        // Už doložený protokol smí nahradit jen manažer nebo administrátor
+        if ($record['status'] === 'completed' && !Auth::isManager()) {
+            http_response_code(403);
+            die("Protokol k této revizi je už doložen. Nahradit ho může jen manažer nebo administrátor.");
+        }
+
         $upload = self::saveUploadedProtocolPdf('protocol_pdf');
         if ($upload['error'] !== null || empty($upload['path'])) {
             $err = $upload['error'] ?? 'Vyberte PDF soubor protokolu.';

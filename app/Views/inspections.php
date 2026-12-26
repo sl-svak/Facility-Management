@@ -194,5 +194,15 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
                 </tbody>
             </table>
         </div>
+        <?php if ($totalPages > 1): ?>
+            <?php $pageUrl = function ($n) use ($filter_asset, $filter_status) {
+                return htmlspecialchars('index.php?' . http_build_query(['page' => 'inspections', 'asset_id' => $filter_asset, 'status' => $filter_status, 'p' => $n]), ENT_QUOTES, 'UTF-8');
+            }; ?>
+            <div style="display: flex; justify-content: center; align-items: center; gap: 15px; flex-wrap: wrap; margin-top: 15px;">
+                <?php if ($currentPageNo > 1): ?><a href="<?= $pageUrl($currentPageNo - 1) ?>" class="btn btn-sm">Novější</a><?php endif; ?>
+                <span style="color: var(--text-muted);">Strana <?= $currentPageNo ?> z <?= $totalPages ?> (celkem <?= $totalCount ?> záznamů)</span>
+                <?php if ($currentPageNo < $totalPages): ?><a href="<?= $pageUrl($currentPageNo + 1) ?>" class="btn btn-sm">Starší</a><?php endif; ?>
+            </div>
+        <?php endif; ?>
     <?php endif; ?>
 </div>

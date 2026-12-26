@@ -317,8 +317,11 @@ class AuditModel {
                 $plan['record_id'] = (int)$waitingRecord['id'];
                 $plan['execution_date'] = (string)$waitingRecord['execution_date'];
                 $plan['supplier_name'] = (string)$waitingRecord['supplier_name'];
-                $lights['yellow'][] = $plan;
-                continue;
+                // Chybějící protokol nesmí zakrýt, že už propadl i další termín revize
+                if ($diffDays >= 0) {
+                    $lights['yellow'][] = $plan;
+                    continue;
+                }
             }
 
             $warnDays = max(0, (int)($plan['warning_days'] ?? 30));

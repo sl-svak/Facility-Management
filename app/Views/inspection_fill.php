@@ -58,7 +58,7 @@ $lastInspectionMeta = $lastInspectionMeta ?? null;
             $requiredAttr = $isRequired ? 'required' : '';
             $isStatusField = ($fieldType === 'asset_status');
             $blockClass = $isStatusField ? 'form-field-block' : 'form-field-block hidable-block';
-            $nameAttr = htmlspecialchars($fieldId, ENT_QUOTES, 'UTF-8');
+            $nameAttr = htmlspecialchars(FormModel::encodeFieldKey($fieldId), ENT_QUOTES, 'UTF-8');
 
             $prevVal = $lastValues[$fieldId] ?? null;
             $prevText = '';
@@ -122,10 +122,10 @@ $lastInspectionMeta = $lastInspectionMeta ?? null;
                         <div id="preview_<?= (int)$index ?>" style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 15px;"></div>
 
                         <div style="display: flex; gap: 10px; margin-bottom: 10px;">
-                            <button type="button" class="btn btn-warning" style="flex: 1; padding: 12px 10px; font-weight: bold; border-radius: 6px;" data-action="addPhotoInput" data-args="<?= htmlspecialchars(json_encode([(int)$index, (string)$fieldId, 'camera']), ENT_QUOTES, 'UTF-8') ?>">
+                            <button type="button" class="btn btn-warning" style="flex: 1; padding: 12px 10px; font-weight: bold; border-radius: 6px;" data-action="addPhotoInput" data-args="<?= htmlspecialchars(json_encode([(int)$index, FormModel::encodeFieldKey($fieldId), 'camera']), ENT_QUOTES, 'UTF-8') ?>">
                                 <span class="material-symbols-outlined" style="vertical-align: middle;">photo_camera</span> Vyfotit
                             </button>
-                            <button type="button" class="btn btn-info" style="flex: 1; padding: 12px 10px; font-weight: bold; border-radius: 6px;" data-action="addPhotoInput" data-args="<?= htmlspecialchars(json_encode([(int)$index, (string)$fieldId, 'gallery']), ENT_QUOTES, 'UTF-8') ?>">
+                            <button type="button" class="btn btn-info" style="flex: 1; padding: 12px 10px; font-weight: bold; border-radius: 6px;" data-action="addPhotoInput" data-args="<?= htmlspecialchars(json_encode([(int)$index, FormModel::encodeFieldKey($fieldId), 'gallery']), ENT_QUOTES, 'UTF-8') ?>">
                                 <span class="material-symbols-outlined" style="vertical-align: middle;">photo_library</span> Z galerie
                             </button>
                         </div>

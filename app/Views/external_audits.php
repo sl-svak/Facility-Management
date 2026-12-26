@@ -146,17 +146,19 @@ $todayTs = strtotime(date('Y-m-d'));
                 <?php foreach ($plans as $p):
                     $pid = (int)$p['id'];
                     $dueTs = strtotime((string)$p['next_due_date']);
-                    $diffDays = (int)floor(($dueTs - $todayTs) / 86400);
+                    $diffDays = (int)round(($dueTs - $todayTs) / 86400);
                     $warn = (int)($p['warning_days'] ?? 30);
                     $isWaiting = (int)($p['waiting_protocol_count'] ?? 0) > 0;
                     $dueClass = ($diffDays < 0) ? 'due-danger' : (($diffDays <= $warn) ? 'due-warning' : 'due-ok');
                 ?>
                     <tr>
                         <td>
+                            <?php if ($diffDays < 0): ?>
+                                <span class="badge badge-open badge-icon"><span class="material-symbols-outlined">error</span> PROPADLÉ</span>
+                            <?php endif; ?>
                             <?php if ($isWaiting): ?>
                                 <span class="badge badge-info badge-icon"><span class="material-symbols-outlined">hourglass_top</span> ČEKÁ NA PROTOKOL</span>
-                            <?php elseif ($diffDays < 0): ?>
-                                <span class="badge badge-open badge-icon"><span class="material-symbols-outlined">error</span> PROPADLÉ</span>
+                            <?php elseif ($diffDays < 0): // už označeno výše ?>
                             <?php elseif ($diffDays <= $warn): ?>
                                 <span class="badge badge-warning badge-icon"><span class="material-symbols-outlined">warning</span> BLÍŽÍ SE</span>
                             <?php else: ?>

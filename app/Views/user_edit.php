@@ -50,7 +50,7 @@
                         </label>
                     <?php endforeach; ?>
                     <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(0,0,0,0.1); font-size: 0.85em; color: var(--text-muted);">
-                        Nevyberete-li nic = Vidí celou firmu
+                        Technik nebo manažer bez úseku nevidí žádná zařízení. Administrátor vidí vždy celou firmu.
                     </div>
                 </div>
             </div>

@@ -125,14 +125,8 @@ class OutputTemplateController {
         if (!is_array($selectedIds)) {
             $selectedIds = [];
         }
-        $orderMap = $_POST['field_order'] ?? [];
-        if (!is_array($orderMap)) {
-            $orderMap = [];
-        }
-        $customLabels = $_POST['field_custom_label'] ?? [];
-        if (!is_array($customLabels)) {
-            $customLabels = [];
-        }
+        $orderMap = FormModel::decodeFieldKeys($_POST['field_order'] ?? []);
+        $customLabels = FormModel::decodeFieldKeys($_POST['field_custom_label'] ?? []);
 
         $chosenItems = [];
         foreach ($selectedIds as $rawId) {

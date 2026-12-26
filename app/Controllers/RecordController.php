@@ -31,6 +31,15 @@ class RecordController {
             $params[] = $filter_status;
         }
         
+        // --- STRÁNKOVÁNÍ (parametr "p", protože "page" určuje stránku aplikace) ---
+        $perPage = 50;
+        $stmtCount = $pdo->prepare("SELECT COUNT(*) FROM inspections i JOIN assets a ON i.asset_id = a.id WHERE $where");
+        $stmtCount->execute($params);
+        $totalCount = (int)$stmtCount->fetchColumn();
+        $totalPages = max(1, (int)ceil($totalCount / $perPage));
+        $currentPageNo = min($totalPages, max(1, (int)($_GET['p'] ?? 1)));
+        $offset = ($currentPageNo - 1) * $perPage;
+
         $sql = "
             SELECT i.*, a.name as asset_name, t.title as template_name, 
                    u.first_name, u.last_name,
@@ -43,7 +52,8 @@ class RecordController {
             LEFT JOIN tickets tk ON tk.inspection_id = i.id
             LEFT JOIN users ru ON tk.resolved_by = ru.id
             WHERE $where
-            ORDER BY i.created_at DESC
+            ORDER BY i.created_at DESC, i.id DESC
+            LIMIT $perPage OFFSET $offset
         ";
         
         $stmt = $pdo->prepare($sql);
@@ -65,7 +75,10 @@ class RecordController {
             'inspections' => $inspections,
             'assets' => $assets,
             'filter_asset' => $filter_asset,
-            'filter_status' => $filter_status
+            'filter_status' => $filter_status,
+            'totalCount' => $totalCount,
+            'totalPages' => $totalPages,
+            'currentPageNo' => $currentPageNo
         ]);
     }
 }

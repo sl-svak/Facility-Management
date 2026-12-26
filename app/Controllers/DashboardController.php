@@ -79,6 +79,7 @@ class DashboardController {
                     t.title as template_name,
                     r.period_days,
                     r.warning_days,
+                    r.created_at as rule_created_at,
                     (SELECT MAX(created_at) FROM inspections i WHERE i.asset_id = r.asset_id AND i.form_template_id = r.form_template_id) as last_inspection
                 FROM asset_form_rules r
                 JOIN assets a ON r.asset_id = a.id
@@ -101,7 +102,13 @@ class DashboardController {
                     'days_remaining' => 0
                 ];
 
+                // Tiket "Opomenutá kontrola" u dosud nekontrolovaného zařízení vznikne až po uplynutí
+                // první periody od založení plánu, ne hned po jeho vytvoření.
+                $isMissed = true;
+
                 if (!$rule['last_inspection']) {
+                    $planStart = strtotime(date('Y-m-d', strtotime((string)$rule['rule_created_at']) - $offset_seconds));
+                    $isMissed = strtotime("+{$rule['period_days']} days", $planStart) < $today_logical_midnight;
                     $item['status'] = 'red';
                     $item['next_due_formatted'] = 'Ihned (Nekontrolováno)';
                     $item['sort_score'] = 1;
@@ -132,7 +139,7 @@ class DashboardController {
                     $item['status'] = 'red';
                     $item['sort_score'] = 1;
 
-                    if ($modTickets) {
+                    if ($modTickets && $isMissed) {
                         $ticketTitle = "Opomenutá kontrola: " . $rule['template_name'] . " (termín: " . $item['next_due_formatted'] . ")";
 
                         $stmtCheck = $pdo->prepare("SELECT id FROM tickets WHERE asset_id = ? AND title = ?");

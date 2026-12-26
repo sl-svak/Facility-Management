@@ -5,6 +5,7 @@ ini_set('display_startup_errors', 0);
 error_reporting(0);
 
 define('APP_ROOT', __DIR__);
+date_default_timezone_set('Europe/Prague');
 $configFile = APP_ROOT . '/config/config.php';
 
 if (!file_exists($configFile)) {

@@ -45,11 +45,12 @@ class TicketController {
             SELECT t.*, a.name as asset_name, a.operational_status,
                    (SELECT COUNT(*) FROM tickets o WHERE o.asset_id = t.asset_id AND o.status = 'open' AND o.id <> t.id) as other_open_tickets,
                    u.first_name, u.last_name,
-                   i.data_json, i.created_at as inspection_date,
+                   i.data_json, i.created_at as inspection_date, f.schema_json,
                    ru.first_name as res_first_name, ru.last_name as res_last_name
             FROM tickets t
             JOIN assets a ON t.asset_id = a.id
             LEFT JOIN inspections i ON t.inspection_id = i.id
+            LEFT JOIN form_templates f ON i.form_template_id = f.id
             LEFT JOIN users u ON i.technician_id = u.id
             LEFT JOIN users ru ON t.resolved_by = ru.id
             WHERE t.id = ?

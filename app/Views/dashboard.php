@@ -126,18 +126,19 @@ $extAttention = array_merge($external_lights['red'] ?? [], $external_lights['yel
                 ?>
                     <tr>
                         <td>
+                            <?php if ($dRem < 0): ?>
+                                <span class="badge badge-open badge-icon"><span class="material-symbols-outlined">error</span> PROPADLÁ REVIZE</span>
+                            <?php endif; ?>
                             <?php if ($isWaiting): ?>
                                 <span class="badge badge-info badge-icon"><span class="material-symbols-outlined">hourglass_top</span> ČEKÁ NA PROTOKOL</span>
-                            <?php elseif ($dRem < 0): ?>
-                                <span class="badge badge-open badge-icon"><span class="material-symbols-outlined">error</span> PROPADLÁ REVIZE</span>
-                            <?php else: ?>
+                            <?php elseif ($dRem >= 0): ?>
                                 <span class="badge badge-warning badge-icon"><span class="material-symbols-outlined">warning</span> BLÍŽÍ SE TERMÍN</span>
                             <?php endif; ?>
                         </td>
                         <td class="text-strong"><?= htmlspecialchars((string)$ext['asset_name'], ENT_QUOTES, 'UTF-8') ?></td>
                         <td style="color: var(--text-main);"><?= htmlspecialchars((string)$ext['category_name'], ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars((string)($ext['supplier_name'] ?? $ext['default_supplier_name'] ?? '---'), ENT_QUOTES, 'UTF-8') ?></td>
-                        <td class="<?= $isWaiting ? '' : ($dRem < 0 ? 'due-danger' : 'due-warning') ?>">
+                        <td class="<?= $dRem < 0 ? 'due-danger' : ($isWaiting ? '' : 'due-warning') ?>">
                             <?= htmlspecialchars((string)($ext['next_due_formatted'] ?? '---'), ENT_QUOTES, 'UTF-8') ?>
                             <br><span class="text-small text-muted" style="font-weight: normal;">(<?= $dRem < 0 ? 'Po termínu ' . abs($dRem) . ' dní' : 'Zbývá ' . $dRem . ' dní' ?>)</span>
                         </td>

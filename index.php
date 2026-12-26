@@ -26,6 +26,7 @@ if (!file_exists($configFile)) {
 }
 
 define('APP_ROOT', __DIR__);
+date_default_timezone_set('Europe/Prague');
 require_once $configFile;
 
 // -----------------------------------------------------------------------------

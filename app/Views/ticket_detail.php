@@ -141,6 +141,19 @@
                         <button type="button" class="btn" data-action="clearSignature" style="background: #95a5a6; padding: 6px 12px; font-size: 0.9em; margin-bottom: 15px;">Vymazat podpis</button>
                         
                         <input type="hidden" name="resolution_signature" id="signatureInput">
+
+                        <?php if (($ticket['operational_status'] ?? 'running') === 'stopped'): ?>
+                            <div style="background: #fff; border: 1px solid #ccc; border-radius: 4px; padding: 10px; margin-bottom: 15px;">
+                                <strong>Zařízení je odstavené.</strong>
+                                <?php if ((int)$ticket['other_open_tickets'] > 0): ?>
+                                    <br>Zůstane odstavené, protože má další otevřené závady (<?= (int)$ticket['other_open_tickets'] ?>).
+                                <?php else: ?>
+                                    <label style="display: block; margin-top: 8px; cursor: pointer;">
+                                        <input type="checkbox" name="return_to_service" value="1"> Po uložení opravy vrátit zařízení do provozu
+                                    </label>
+                                <?php endif; ?>
+                            </div>
+                        <?php endif; ?>
                         
                         <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 1.1em; padding: 12px; background: #27ae60;">Uložit opravu a uzavřít tiket</button>
                     </form>

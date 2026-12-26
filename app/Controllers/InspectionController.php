@@ -221,10 +221,7 @@ class InspectionController {
                 }
             }
 
-            $formData = $_POST['data'] ?? [];
-            if (!is_array($formData)) {
-                $formData = [];
-            }
+            $formData = FormModel::decodeFieldKeys($_POST['data'] ?? []);
             $formData = array_intersect_key($formData, $allowedFields);
             $uploadDir = APP_ROOT . '/assets/uploads/';
 
@@ -237,7 +234,7 @@ class InspectionController {
                     die("Bezpečnostní chyba: Překročen limit počtu fotografických sekcí.");
                 }
 
-                foreach ($_POST['photos_base64'] as $key => $base64Array) {
+                foreach (FormModel::decodeFieldKeys($_POST['photos_base64']) as $key => $base64Array) {
                     if (($allowedFields[(string)$key] ?? '') !== 'photo' || !is_array($base64Array)) {
                         continue;
                     }
@@ -423,9 +420,9 @@ class InspectionController {
             }
         }
 
-        $stmt = $pdo->prepare("SELECT created_at, data_json FROM inspections WHERE asset_id = ? ORDER BY created_at ASC LIMIT 100");
+        $stmt = $pdo->prepare("SELECT created_at, data_json FROM inspections WHERE asset_id = ? ORDER BY created_at DESC, id DESC LIMIT 100");
         $stmt->execute([$asset_id]);
-        $inspections = $stmt->fetchAll();
+        $inspections = array_reverse($stmt->fetchAll()); // posledních 100 kontrol, v grafu od nejstarší
         $rawSeries = [];
         foreach ($inspections as $insp) {
             $timestamp = strtotime((string)$insp['created_at']) * 1000;

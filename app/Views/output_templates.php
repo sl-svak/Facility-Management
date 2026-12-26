@@ -147,10 +147,10 @@ $flashMessages = [
                                     <?php endif; ?>
                                 </td>
                                 <td>
-                                    <input type="number" name="field_order[<?= htmlspecialchars($fid, ENT_QUOTES, 'UTF-8') ?>]" class="form-control" value="<?= (int)$ordVal ?>">
+                                    <input type="number" name="field_order[<?= htmlspecialchars(FormModel::encodeFieldKey($fid), ENT_QUOTES, 'UTF-8') ?>]" class="form-control" value="<?= (int)$ordVal ?>">
                                 </td>
                                 <td>
-                                    <input type="text" name="field_custom_label[<?= htmlspecialchars($fid, ENT_QUOTES, 'UTF-8') ?>]" class="form-control"
+                                    <input type="text" name="field_custom_label[<?= htmlspecialchars(FormModel::encodeFieldKey($fid), ENT_QUOTES, 'UTF-8') ?>]" class="form-control"
                                            value="<?= htmlspecialchars($custLbl, ENT_QUOTES, 'UTF-8') ?>"
                                            placeholder="<?= htmlspecialchars((string)$fld['label'], ENT_QUOTES, 'UTF-8') ?>">
                                 </td>

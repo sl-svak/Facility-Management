@@ -1,6 +1,27 @@
 <?php
 
 class FormModel {
+
+    /**
+     * Klíč pole pro atribut name="data[...]". Starší šablony mají jako ID pole jeho název a znak "]"
+     * (např. "Tlak [bar]") by PHP při čtení formuláře uříznulo, proto se takové ID zakóduje.
+     */
+    public static function encodeFieldKey($id) {
+        $id = (string)$id;
+        return strpos($id, ']') === false ? $id : 'hex:' . bin2hex($id);
+    }
+
+    // Vrátí odeslanému poli původní ID polí (opak encodeFieldKey)
+    public static function decodeFieldKeys($values) {
+        $result = [];
+        foreach (is_array($values) ? $values : [] as $key => $value) {
+            if (preg_match('/^hex:((?:[0-9a-f]{2})+)$/', (string)$key, $m)) {
+                $key = hex2bin($m[1]);
+            }
+            $result[$key] = $value;
+        }
+        return $result;
+    }
     
     // Získá pouze aktivní (nesmazané) šablony pro zakládání nových plánů a revizí
     public static function getAll() {

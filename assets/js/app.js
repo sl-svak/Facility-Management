@@ -104,6 +104,8 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
+    clearSavedDraft();
+
     // 2. MOBILNI MENU
     const menuToggle = document.getElementById('menuToggle');
     const sidebar = document.getElementById('sidebar');
@@ -222,6 +224,50 @@ function clearInspectionSignature(idx) {
 }
 
 // ==========================================
+// FUNKCE: PREVOD FOTOGRAFII HEIC (iPhone)
+// ==========================================
+// Knihovna heic2any potřebuje 'unsafe-eval' a worker z blob: adresy, což CSP aplikace zakazuje.
+// Běží proto v odděleném skrytém rámu (assets/heic-convert.html) s vlastním CSP (viz .htaccess).
+let heicFramePromise = null;
+let heicRequestId = 0;
+
+function isHeicFile(file) {
+    return /\.hei[cf]$/i.test(file.name || '') || /^image\/hei[cf]/i.test(file.type || '');
+}
+
+function getHeicFrame() {
+    if (!heicFramePromise) {
+        heicFramePromise = new Promise((resolve, reject) => {
+            const frame = document.createElement('iframe');
+            const fail = () => { clearTimeout(timer); frame.remove(); heicFramePromise = null; reject(new Error('Převodník HEIC se nenačetl')); };
+            const timer = setTimeout(fail, 30000);
+            frame.style.display = 'none';
+            frame.onload = () => { clearTimeout(timer); resolve(frame); };
+            frame.onerror = fail;
+            frame.src = 'assets/heic-convert.html';
+            document.body.appendChild(frame);
+        });
+    }
+    return heicFramePromise;
+}
+
+async function convertHeic(file) {
+    const frame = await getHeicFrame();
+    const id = ++heicRequestId;
+    return new Promise((resolve, reject) => {
+        const finish = () => { clearTimeout(timer); window.removeEventListener('message', onMessage); };
+        const onMessage = (e) => {
+            if (e.source !== frame.contentWindow || e.origin !== window.location.origin || !e.data || e.data.id !== id) return;
+            finish();
+            if (e.data.blob) resolve(e.data.blob); else reject(new Error(e.data.error || 'Převod HEIC selhal'));
+        };
+        const timer = setTimeout(() => { finish(); reject(new Error('Převod HEIC trval příliš dlouho')); }, 60000);
+        window.addEventListener('message', onMessage);
+        frame.contentWindow.postMessage({ id: id, file: file }, window.location.origin);
+    });
+}
+
+// ==========================================
 // FUNKCE: RESENI ZAVAD (Fotky z oprav)
 // ==========================================
 async function addResolutionPhoto(source) {
@@ -237,9 +283,9 @@ async function addResolutionPhoto(source) {
             for(let i=0; i < this.files.length; i++) {
                 let file = this.files[i];
                 
-                if (file.name.toLowerCase().endsWith('.heic') || file.type === 'image/heic') {
+                if (isHeicFile(file)) {
                     try {
-                        const convertedBlob = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.8 });
+                        const convertedBlob = await convertHeic(file);
                         file = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob; 
                     } catch (err) { alert("Fotografii HEIC se nepodařilo zpracovat."); continue; } 
                 }
@@ -348,6 +394,17 @@ function restoreFormData() {
     }
 }
 
+// Volá se na stránce, kam server přesměruje po úspěšném uložení kontroly (?page=qr_reader&saved=1)
+function clearSavedDraft() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('page') !== 'qr_reader' || !params.has('saved')) return;
+    try {
+        const key = sessionStorage.getItem('cmms_autosave_submitted');
+        if (key) localStorage.removeItem(key);
+        sessionStorage.removeItem('cmms_autosave_submitted');
+    } catch (e) {}
+}
+
 async function addPhotoInput(index, fieldId, source) {
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
@@ -361,10 +418,10 @@ async function addPhotoInput(index, fieldId, source) {
             
             for(let i=0; i < this.files.length; i++) {
                 let file = this.files[i];
-                if (file.name.toLowerCase().endsWith('.heic') || file.type === 'image/heic') {
+                if (isHeicFile(file)) {
                     if (loadingIndicator) loadingIndicator.style.display = 'block';
                     try {
-                        const convertedBlob = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.8 });
+                        const convertedBlob = await convertHeic(file);
                         file = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob; 
                     } catch (err) { alert("Fotografii HEIC se nepodařilo zpracovat."); continue; } 
                     finally { if (loadingIndicator) loadingIndicator.style.display = 'none'; }
@@ -422,14 +479,16 @@ function validateInspectionForm() {
     for (let i = 0; i < photoReqs.length; i++) {
         if (photoReqs[i].dataset.isRequired === 'true') {
             const idx = photoReqs[i].id.split('_')[1];
-            if (document.getElementById('inputs_' + idx).querySelectorAll('input[type="hidden"]').length === 0) {
+            if (document.getElementById('preview_' + idx).querySelectorAll('input[type="hidden"]').length === 0) {
                 alert("Chybí fotodokumentace v poli: " + photoReqs[i].dataset.label); return false;
             }
         }
     }
     
+    // Koncept se smaže až po potvrzeném uložení (clearSavedDraft). Kdyby server odeslání odmítl,
+    // např. po vypršení přihlášení, rozepsaná data zůstanou v zařízení.
     const key = getAutoSaveKey();
-    if(key) localStorage.removeItem(key);
+    try { if (key) sessionStorage.setItem('cmms_autosave_submitted', key); } catch (e) {}
     return true; 
 }
 

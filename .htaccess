@@ -35,4 +35,10 @@ Options -Indexes
     
     # CSP upraveno pro načítání našich externích knihoven a fontů
     Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com;"
+
+    # Výjimka jen pro převodník fotografií HEIC (skrytý rám bez dat aplikace): knihovna heic2any
+    # potřebuje 'unsafe-eval' a worker z blob: adresy. Zbytek aplikace zůstává bez výjimek.
+    <Files "heic-convert.html">
+        Header always set Content-Security-Policy "default-src 'none'; script-src 'self' 'unsafe-eval' blob:; worker-src blob:; connect-src blob: data:; img-src blob: data:; frame-ancestors 'self';"
+    </Files>
 </IfModule>

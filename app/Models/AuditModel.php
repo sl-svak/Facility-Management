@@ -9,15 +9,14 @@ class AuditModel {
             return null;
         }
 
-        $futureTime = strtotime('+' . $intervalMonths . ' months', $baseTime);
-        if (!$futureTime) {
-            return null;
-        }
+        // Počítá se od prvního dne měsíce: "+6 months" od 31. 8. by jinak přeteklo z února do března.
+        // Když cílový měsíc příslušný den nemá, použije se jeho poslední den.
+        $target = new DateTime(date('Y-m-01', $baseTime));
+        $target->modify('+' . $intervalMonths . ' months');
+        $lastDay = (int)$target->format('t');
+        $day = ($deadlineType === 'month') ? $lastDay : min((int)date('j', $baseTime), $lastDay);
 
-        if ($deadlineType === 'month') {
-            return date('Y-m-t', $futureTime);
-        }
-        return date('Y-m-d', $futureTime);
+        return $target->format('Y-m-') . sprintf('%02d', $day);
     }
 
     public static function getCategories($includeInactive = false) {
@@ -318,8 +317,11 @@ class AuditModel {
                 $plan['record_id'] = (int)$waitingRecord['id'];
                 $plan['execution_date'] = (string)$waitingRecord['execution_date'];
                 $plan['supplier_name'] = (string)$waitingRecord['supplier_name'];
-                $lights['yellow'][] = $plan;
-                continue;
+                // Chybějící protokol nesmí zakrýt, že už propadl i další termín revize
+                if ($diffDays >= 0) {
+                    $lights['yellow'][] = $plan;
+                    continue;
+                }
             }
 
             $warnDays = max(0, (int)($plan['warning_days'] ?? 30));

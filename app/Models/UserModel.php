@@ -68,9 +68,11 @@ class UserModel {
         }
     }
 
-    public static function delete($id) {
+    // Uživatel se nemaže, jen deaktivuje: kontroly a opravy tak v historii i PDF zůstanou podepsané jeho jménem.
+    // Neaktivní účet se nepřihlásí a běžící relace skončí při dalším požadavku (Auth::isLoggedIn).
+    public static function setActive($id, $active) {
         $pdo = Database::getConnection();
-        $stmt = $pdo->prepare("DELETE FROM users WHERE id = ?");
-        return $stmt->execute([(int)$id]);
+        $stmt = $pdo->prepare("UPDATE users SET is_active = ? WHERE id = ?");
+        return $stmt->execute([$active ? 1 : 0, (int)$id]);
     }
 }

@@ -130,7 +130,6 @@ $lastInspectionMeta = $lastInspectionMeta ?? null;
                             </button>
                         </div>
                         <div id="loading_<?= (int)$index ?>" style="display: none; color: var(--warning); font-size: 0.85em; margin-bottom: 10px;"><span class="material-symbols-outlined" style="vertical-align: middle; animation: spin 1.5s linear infinite;">sync</span> Zpracovávám (HEIC)...</div>
-                        <div id="inputs_<?= (int)$index ?>" style="display: none;"></div>
 
                         <input type="hidden" id="photoReq_<?= (int)$index ?>" data-is-required="<?= $isRequired ? 'true' : 'false' ?>" data-label="<?= htmlspecialchars($fieldName, ENT_QUOTES, 'UTF-8') ?>">
                     </div>

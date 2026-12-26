@@ -19,6 +19,21 @@
 
     function generateId() { return 'f_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 5); }
 
+    // Načte číselný limit. Přijímá desetinnou čárku i tečku; prázdná hodnota = bez limitu (null),
+    // Storno = undefined (volající nic nemění).
+    function promptLimit(message, current) {
+        let value = current;
+        while (true) {
+            const input = prompt(message, value);
+            if (input === null) return undefined;
+            const normalized = input.replace(/\s/g, '').replace(',', '.');
+            if (normalized === '') return null;
+            if (/^[+-]?(\d+\.?\d*|\.\d+)$/.test(normalized)) return parseFloat(normalized);
+            alert('Zadejte platné číslo, např. 7,2.');
+            value = input;
+        }
+    }
+
     function addField(type) {
         let promptMsg = "Zadejte název pole:";
         let defaultLabel = (type === 'asset_status') ? "Provozní stav zařízení" : ((type === 'photo') ? "Fotodokumentace" : "");
@@ -30,16 +45,16 @@
         let min = null, max = null, unit = '';
 
         if (type === 'numeric_limit') {
-            let minStr = prompt("Zadejte MINIMÁLNÍ povolenou hodnotu (nebo nechte prázdné):", "0");
-            let maxStr = prompt("Zadejte MAXIMÁLNÍ povolenou hodnotu:", "14");
+            min = promptLimit("Zadejte MINIMÁLNÍ povolenou hodnotu (nebo nechte prázdné):", "0");
+            if (min === undefined) return;
+            max = promptLimit("Zadejte MAXIMÁLNÍ povolenou hodnotu (nebo nechte prázdné):", "14");
+            if (max === undefined) return;
             unit = prompt("Zadejte jednotku (např. mg/l, °C, bar):", "");
-            min = minStr !== "" ? parseFloat(minStr) : null;
-            max = maxStr !== "" ? parseFloat(maxStr) : null;
         } else if (type === 'meter_reading') {
             unit = prompt("Zadejte jednotku měřidla:", "m3");
         }
 
-        schema.push({ id: generateId(), type: type, label: label, required: isRequired, min: isNaN(min) ? null : min, max: isNaN(max) ? null : max, unit: unit });
+        schema.push({ id: generateId(), type: type, label: label, required: isRequired, min: min, max: max, unit: unit });
         renderPreview();
     }
 
@@ -54,11 +69,12 @@
         }
 
         if (field.type === 'numeric_limit') {
-            let minStr = prompt("Upravte MINIMÁLNÍ povolenou hodnotu:", field.min != null ? field.min : "");
-            let maxStr = prompt("Upravte MAXIMÁLNÍ povolenou hodnotu:", field.max != null ? field.max : "");
-            field.unit = prompt("Upravte jednotku:", field.unit || "");
-            field.min = minStr !== "" ? parseFloat(minStr) : null;
-            field.max = maxStr !== "" ? parseFloat(maxStr) : null;
+            const min = promptLimit("Upravte MINIMÁLNÍ povolenou hodnotu (prázdné = bez limitu):", field.min != null ? String(field.min).replace('.', ',') : "");
+            if (min !== undefined) field.min = min;
+            const max = promptLimit("Upravte MAXIMÁLNÍ povolenou hodnotu (prázdné = bez limitu):", field.max != null ? String(field.max).replace('.', ',') : "");
+            if (max !== undefined) field.max = max;
+            const unit = prompt("Upravte jednotku:", field.unit || "");
+            if (unit !== null) field.unit = unit;
         } else if (field.type === 'meter_reading') {
             field.unit = prompt("Upravte jednotku měřidla:", field.unit || "");
         }

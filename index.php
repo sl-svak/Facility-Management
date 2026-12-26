@@ -149,7 +149,8 @@ if (!Auth::isLoggedIn()) {
     if (session_status() !== PHP_SESSION_ACTIVE) {
         session_start();
     }
-    if ($page !== 'dashboard') {
+    // Jen u GET: návrat na adresu odeslaného formuláře (např. inspection_save) by skončil prázdnou stránkou
+    if ($page !== 'dashboard' && $_SERVER['REQUEST_METHOD'] === 'GET') {
         $_SESSION['redirect_after_login'] = $_SERVER['REQUEST_URI'];
     }
     header('Location: index.php?page=login' . (Auth::$sessionExpired ? '&expired=1' : ''));
@@ -274,7 +275,8 @@ switch ($page) {
     case 'user_create':                 Auth::requireRole('admin'); UserController::create(); break;
     case 'user_edit':                   Auth::requireRole('admin'); UserController::edit(); break;
     case 'user_update':                 Auth::requireRole('admin'); UserController::update(); break;
-    case 'user_delete':                 Auth::requireRole('admin'); UserController::delete(); break;
+    case 'user_deactivate':             Auth::requireRole('admin'); UserController::deactivate(); break;
+    case 'user_activate':               Auth::requireRole('admin'); UserController::activate(); break;
 
     case 'settings':                    Auth::requireRole('admin'); SettingsController::index(); break;
     case 'settings_save':               Auth::requireRole('admin'); SettingsController::save(); break;

@@ -100,7 +100,7 @@
                 <tbody>
                     <?php foreach ($users as $u): ?>
                         <tr>
-                            <td style="font-weight: bold; color: var(--primary);"><?= htmlspecialchars($u['username'], ENT_QUOTES, 'UTF-8') ?></td>
+                            <td style="font-weight: bold; color: var(--primary);"><?= htmlspecialchars($u['username'], ENT_QUOTES, 'UTF-8') ?><?php if ((int)$u['is_active'] !== 1): ?> <span class="badge" style="background: #7f8c8d; color: #fff;">Neaktivní</span><?php endif; ?></td>
                             <td><?= htmlspecialchars($u['first_name'] . ' ' . $u['last_name'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td>
                                 <?php if (!empty($u['department_name'])): ?>
@@ -127,12 +127,20 @@
                                 <a href="index.php?page=user_edit&id=<?= $u['id'] ?>" style="color: var(--info); text-decoration: none; margin-right: 15px;" title="Upravit uživatele">
                                     <span class="material-symbols-outlined" style="vertical-align: middle;">edit</span> Upravit
                                 </a>
-                                <?php if ($u['id'] != $_SESSION['user_id']): ?>
-                                    <form method="POST" action="index.php?page=user_delete" style="display: inline; margin: 0;">
+                                <?php if ((int)$u['is_active'] !== 1): ?>
+                                    <form method="POST" action="index.php?page=user_activate" style="display: inline; margin: 0;">
+                                    <?= Security::csrfField() ?>
+                                    <input type="hidden" name="id" value="<?= (int)$u['id'] ?>">
+                                    <button type="submit" style="background: none; border: none; padding: 0; cursor: pointer; font: inherit; color: var(--success);" title="Znovu povolit přihlášení">
+                                        <span class="material-symbols-outlined" style="vertical-align: middle;">person_check</span> Aktivovat
+                                    </button>
+                                </form>
+                                <?php elseif ($u['id'] != $_SESSION['user_id']): ?>
+                                    <form method="POST" action="index.php?page=user_deactivate" style="display: inline; margin: 0;">
                                     <?= Security::csrfField() ?>
                                     <input type="hidden" name="id" value="<?= $u['id'] ?>">
-                                    <button type="submit" data-confirm="Opravdu chcete tohoto uživatele smazat?" style="background: none; border: none; padding: 0; cursor: pointer; font: inherit; color: var(--danger);" title="Smazat uživatele">
-                                        <span class="material-symbols-outlined" style="vertical-align: middle;">delete</span> Smazat
+                                    <button type="submit" data-confirm="Opravdu chcete tohoto uživatele deaktivovat? Nebude se moci přihlásit, historie jeho kontrol zůstane zachována." style="background: none; border: none; padding: 0; cursor: pointer; font: inherit; color: var(--danger);" title="Deaktivovat uživatele">
+                                        <span class="material-symbols-outlined" style="vertical-align: middle;">person_off</span> Deaktivovat
                                     </button>
                                 </form>
                                 <?php else: ?>

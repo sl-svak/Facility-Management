@@ -113,7 +113,10 @@ class UserController {
             $departments = is_array($departments) ? $departments : [];
 
             if (!empty($username) && !empty($password) && !empty($firstName) && !empty($lastName)) {
-                UserModel::create($username, $password, $firstName, $lastName, $role, $email, $departments);
+                if (!UserModel::create($username, $password, $firstName, $lastName, $role, $email, $departments)) {
+                    header('Location: index.php?page=users&error=' . urlencode('Uživatele se nepodařilo vytvořit. Uživatelské jméno už možná existuje (i u neaktivního účtu).'));
+                    exit;
+                }
             }
         }
         header('Location: index.php?page=users');
@@ -184,11 +187,22 @@ class UserController {
         exit;
     }
 
-    public static function delete() {
+    public static function deactivate() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $id = (int)($_POST['id'] ?? 0);
             if ($id > 0 && $id != ($_SESSION['user_id'] ?? 0)) {
-                UserModel::delete($id);
+                UserModel::setActive($id, false);
+            }
+        }
+        header('Location: index.php?page=users');
+        exit;
+    }
+
+    public static function activate() {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $id = (int)($_POST['id'] ?? 0);
+            if ($id > 0) {
+                UserModel::setActive($id, true);
             }
         }
         header('Location: index.php?page=users');

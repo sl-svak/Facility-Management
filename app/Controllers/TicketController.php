@@ -42,7 +42,8 @@ class TicketController {
         
         // Zde byl odstraněn JOIN na cu (autor tiketu)
         $stmt = $pdo->prepare("
-            SELECT t.*, a.name as asset_name,
+            SELECT t.*, a.name as asset_name, a.operational_status,
+                   (SELECT COUNT(*) FROM tickets o WHERE o.asset_id = t.asset_id AND o.status = 'open' AND o.id <> t.id) as other_open_tickets,
                    u.first_name, u.last_name,
                    i.data_json, i.created_at as inspection_date,
                    ru.first_name as res_first_name, ru.last_name as res_last_name
@@ -159,8 +160,15 @@ class TicketController {
                 $ticket_id
             ]);
 
-            // Bezpečnostní oprava: Pokud bylo zařízení odstaveno, vrátíme ho do provozu
-            $pdo->prepare("UPDATE assets SET operational_status = 'running' WHERE id = ?")->execute([$ticket['asset_id']]);
+            // Odstavené zařízení se vrací do provozu jen na výslovné potvrzení technika
+            // a jen pokud na něm nezůstává jiná otevřená závada.
+            if (($_POST['return_to_service'] ?? '') === '1') {
+                $others = $pdo->prepare("SELECT COUNT(*) FROM tickets WHERE asset_id = ? AND status = 'open'");
+                $others->execute([$ticket['asset_id']]);
+                if ((int)$others->fetchColumn() === 0) {
+                    $pdo->prepare("UPDATE assets SET operational_status = 'running' WHERE id = ?")->execute([$ticket['asset_id']]);
+                }
+            }
 
             $pdo->commit();
         } catch (Exception $e) {

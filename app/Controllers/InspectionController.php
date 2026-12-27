@@ -223,6 +223,11 @@ class InspectionController {
 
             $formData = FormModel::decodeFieldKeys($_POST['data'] ?? []);
             $formData = array_intersect_key($formData, $allowedFields);
+            foreach ($formData as $key => $val) {
+                if (is_string($val) && in_array($allowedFields[$key], ['number', 'numeric_limit', 'meter_reading'], true)) {
+                    $formData[$key] = FormModel::normalizeNumber($val);
+                }
+            }
             $uploadDir = APP_ROOT . '/assets/uploads/';
 
             if (isset($_POST['photos_base64']) && is_array($_POST['photos_base64'])) {

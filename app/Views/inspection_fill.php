@@ -18,10 +18,6 @@ $lastInspectionMeta = $lastInspectionMeta ?? null;
                 <?php endif; ?>
             </p>
         </div>
-        <button type="button" class="btn" data-action="markAllOk">
-            <span class="material-symbols-outlined" style="vertical-align: middle; font-size: 18px;">done_all</span>
-            Označit vše jako OK
-        </button>
     </div>
 
     <?php if ($lastInspectionMeta !== null): ?>
@@ -112,7 +108,16 @@ $lastInspectionMeta = $lastInspectionMeta ?? null;
                             $limitHelp = "<div style='font-size: 0.85em; color: var(--warning); margin-top: 5px;'><span class='material-symbols-outlined' style='font-size: 1em; vertical-align: middle;'>info</span> Povolený rozsah: <strong>$minTxt až $maxTxt$unitStr</strong>. Zápis hodnoty mimo tento rozsah automaticky vygeneruje závadu!</div>";
                         }
                     ?>
-                    <input type="number" step="any" name="data[<?= $nameAttr ?>]" <?= $requiredAttr ?> placeholder="Zadejte hodnotu<?= $unitStr ?>...">
+                    <?php
+                        // Klávesnice iPhonu pro desetinná čísla nemá minus, proto tlačítko ± (jen kde může být hodnota záporná)
+                        $canBeNegative = $fieldType !== 'meter_reading' && !(isset($field['min']) && is_numeric($field['min']) && (float)$field['min'] >= 0);
+                    ?>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" inputmode="decimal" autocomplete="off" data-decimal data-label="<?= htmlspecialchars($fieldName, ENT_QUOTES, 'UTF-8') ?>" name="data[<?= $nameAttr ?>]" <?= $requiredAttr ?> placeholder="Zadejte hodnotu<?= $unitStr ?>..." style="flex: 1; min-width: 0;">
+                        <?php if ($canBeNegative): ?>
+                            <button type="button" class="btn" data-action="toggleDecimalSign" title="Změnit znaménko (plus/minus)" aria-label="Změnit znaménko">±</button>
+                        <?php endif; ?>
+                    </div>
                     <?= $limitHelp ?>
                 <?php elseif ($fieldType === 'textarea'): ?>
                     <textarea name="data[<?= $nameAttr ?>]" <?= $requiredAttr ?> placeholder="Textová poznámka..." style="min-height: 100px; resize: vertical;"></textarea>

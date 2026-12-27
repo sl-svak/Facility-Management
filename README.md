@@ -8,7 +8,7 @@ Lehká, rychlá a mobilní webová aplikace pro digitální řízení údržby, 
 
 ## 🚀 Hlavní funkce
 
-*   **Mobilní revize a QR kódy:** Technici mohou skenovat QR kódy zařízení a rovnou v terénu vyplňovat dynamické kontrolní formuláře. U každého pole je vidět hodnota z předchozí kontroly a tlačítko „Označit vše jako OK“.
+*   **Mobilní revize a QR kódy:** Technici mohou skenovat QR kódy zařízení a rovnou v terénu vyplňovat dynamické kontrolní formuláře. U každého pole je vidět hodnota z předchozí kontroly. Číselná pole přijímají desetinnou tečku i čárku.
 *   **Chytrá fotodokumentace:** Neomezené pořizování fotografií k revizím i opravám. Komprese obrázků probíhá pomocí HTML5 Canvas přímo v prohlížeči mobilu ještě před odesláním na server, což radikálně šetří datový prostor a obchází striktní `upload_max_filesize` limity sdílených hostingů.
 *   **Správa závad (Tiketovací systém):** Automatické zakládání úkolů (tiketů) při zjištění nevyhovujícího stavu ("KO"). Sledování průběhu opravy včetně detailního popisu, fotodokumentace vyměněných dílů a digitálního podpisu.
 *   **Elektronické podpisy:** Zabudované dotykové plátno pro okamžitý podpis technika/opraváře přímo na displeji zařízení. Všechny podpisy jsou jednotně modré.

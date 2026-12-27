@@ -461,6 +461,8 @@ async function addPhotoInput(index, fieldId, source) {
 }
 
 function validateInspectionForm() {
+    if (!validateDecimals()) return false;
+
     const sigInputs = document.querySelectorAll('input[id^="sigInput_"]');
     for (let i = 0; i < sigInputs.length; i++) {
         const canvas = document.getElementById('sigCanvas_' + sigInputs[i].id.split('_')[1]);
@@ -492,19 +494,47 @@ function validateInspectionForm() {
     return true; 
 }
 
-// Tlačítko "Označit vše jako OK": nastaví všechny dosud nevyplněné OK/KO přepínače na OK
-function markAllOk() {
-    const form = document.getElementById('inspectionForm');
-    if (!form) return;
-    const groups = {};
-    form.querySelectorAll('input[type="radio"][value="OK"]').forEach(function (radio) {
-        groups[radio.name] = radio;
-    });
-    Object.keys(groups).forEach(function (name) {
-        const checked = form.querySelector('input[type="radio"][name="' + name.replace(/"/g, '\\"') + '"]:checked');
-        if (!checked) groups[name].checked = true;
-    });
-    saveFormData();
+// ==========================================
+// FUNKCE: ČÍSELNÁ POLE (tečka i čárka, bez mezer)
+// ==========================================
+// Klávesnice telefonu vkládá po tečce mezeru; mezery se proto odstraňují už při psaní.
+// Čárku na tečku převádí server (FormModel::normalizeNumber).
+function cleanDecimal(input) {
+    const clean = input.value.replace(/\s+/g, '').replace(/\u2212/g, '-');
+    if (clean === input.value) return;
+    const caret = input.selectionStart === null ? clean.length
+        : input.value.slice(0, input.selectionStart).replace(/\s+/g, '').length;
+    input.value = clean;
+    if (document.activeElement === input) input.setSelectionRange(caret, caret);
+}
+
+// Capture fáze: hodnota je vyčištěná dřív, než se uloží do konceptu
+['input', 'change'].forEach(function (type) {
+    document.addEventListener(type, function (e) {
+        if (e.target.matches && e.target.matches('input[data-decimal]') && !e.isComposing) cleanDecimal(e.target);
+    }, true);
+});
+
+function toggleDecimalSign() {
+    const input = this.parentElement.querySelector('input[data-decimal]');
+    if (!input) return;
+    cleanDecimal(input);
+    input.value = input.value.charAt(0) === '-' ? input.value.slice(1) : '-' + input.value.replace(/^\+/, '');
+    input.focus();
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+function validateDecimals() {
+    const inputs = document.querySelectorAll('#inspectionForm input[data-decimal]');
+    for (let i = 0; i < inputs.length; i++) {
+        cleanDecimal(inputs[i]);
+        if (inputs[i].value === '' || /^[+-]?(\d+([.,]\d*)?|[.,]\d+)$/.test(inputs[i].value)) continue;
+        if (inputs[i].offsetParent === null) { inputs[i].value = ''; continue; } // skryté pole u odstaveného zařízení
+        alert('Pole „' + inputs[i].dataset.label + '“ musí být číslo, např. 7,2 nebo 7.2.');
+        inputs[i].focus();
+        return false;
+    }
+    return true;
 }
 
 // Odeslání formuláře po změně hodnoty (náhrada inline onchange kvůli CSP)
@@ -567,6 +597,6 @@ Object.assign(window.CMMS_ACTIONS, {
     toggleFormFields: toggleFormFields,
     toggleDropdown: toggleDropdown,
     updateDropdownText: updateDropdownText,
-    markAllOk: markAllOk,
+    toggleDecimalSign: toggleDecimalSign,
     submitForm: submitForm
 });

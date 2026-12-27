@@ -2,6 +2,16 @@
 
 class FormModel {
 
+    /** Sjednotí zápis čísla: odstraní mezery (i pevné) a desetinnou čárku převede na tečku. Nečíselný text jen očistí. */
+    public static function normalizeNumber($value) {
+        $clean = preg_replace('/\s+/u', '', (string)$value);
+        if ($clean === null) return (string)$value; // neplatné UTF-8, odmítne ho následná kontrola
+        $clean = str_replace("\u{2212}", '-', $clean);
+        if (!preg_match('/^[+-]?(\d+([.,]\d*)?|[.,]\d+)$/', $clean)) return $clean;
+        $clean = rtrim(str_replace(',', '.', ltrim($clean, '+')), '.');
+        return preg_replace('/^(-?)\./', '${1}0.', $clean);
+    }
+
     /**
      * Klíč pole pro atribut name="data[...]". Starší šablony mají jako ID pole jeho název a znak "]"
      * (např. "Tlak [bar]") by PHP při čtení formuláře uříznulo, proto se takové ID zakóduje.

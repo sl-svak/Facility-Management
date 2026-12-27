@@ -16,7 +16,8 @@ Lehká, rychlá a mobilní webová aplikace pro digitální řízení údržby, 
 *   **Vlastní výstupní šablony:** Tiskové formuláře vázané na konkrétní zařízení, které nahrazují papírové evidenční záznamy. Do šablony lze vybrat jen parametry z kontrolních formulářů přiřazených k zařízení, nastavit jejich pořadí a názvy pro tisk. Šablonu lze zkopírovat na jiné zařízení, které používá stejné kontrolní formuláře. Stále lze vytisknout i kompletní formulář.
 *   **Externí revize a dodavatelé:** Plány revizí navázané na zařízení (interval, upozornění předem, termín přesně na den nebo do konce měsíce), evidence dodavatelů, zápis provedení revize a nahrání PDF protokolu. Semafor propadlých a blížících se termínů je na dashboardu.
 *   **Chytrý Dashboard a plánování:** Přehledná nástěnka se "semaforem údržby", který automaticky hlídá termíny a upozorňuje na propadlé kontroly. Systém umí chytře pracovat s 5denním provozem a automaticky přesouvat víkendové termíny na pondělí. Zobrazuje zařízení v provozu / celkem.
-*   **Moduly:** Kontroly, tikety, externí revize a výstupní šablony lze v Nastavení jednotlivě vypnout. Data v databázi zůstávají zachována.
+*   **Situace (výkresy s vrstvami):** Interaktivní prohlížeč výkresu areálu/budovy – posun a zoom myší i prsty, vyhledání místnosti podle čísla, zapínání a vypínání vrstev po skupinách. Podklad se mění nahráním souboru v *Správa situací* (HTML export z převodníku DXF, SVG nebo obrázek PNG/JPG/WebP, případně zabalený v `.gz`), bez zásahu do kódu. Nastavení vrstev (název, skupina, barva, výchozí viditelnost, pořadí) je uložené v databázi a při výměně podkladu zůstává zachované.
+*   **Moduly:** Kontroly, tikety, externí revize, výstupní šablony a situace lze v Nastavení jednotlivě vypnout. Data v databázi zůstávají zachována.
 *   **Role a přístupová práva:** Tříúrovňový systém (Administrátor, Manažer, Technik) pro bezpečné oddělení pravomocí.
 
 ## 🔒 Zabezpečení
@@ -67,6 +68,13 @@ Jak postupovat při instalaci: https://github.com/sl-svak/Facility-Management/wi
 *   Externí revize a dodavatelé, přepínání volitelných modulů v Nastavení.
 *   Dashboard: zařízení v provozu / celkem; seznam zařízení zobrazuje stav (V provozu / Odstaveno), který lze změnit v úpravě zařízení.
 *   Opravy: chyba „Povinné pole [Podpis technika] nebylo vyplněno“ u odstaveného zařízení, jednotná modrá barva podpisů, obnovené vyplňování kontrol (podpis, foto, stav zařízení), instalátor a `update.php` vytvářejí schéma po jednotlivých příkazech, ochrana kroku 2 instalace proti založení dalšího administrátora.
+
+## 🗺 Modul Situace
+
+*   **Výměna podkladu:** *Správa situací → (ikona nastavení) → Vyměnit podklad.* Vrstvy se párují podle původního názvu hladiny, takže přejmenování, skupiny a viditelnost zůstanou. Hladiny, které v novém podkladu chybí, se jen označí šedě (lze je smazat zaškrtnutím při uložení).
+*   **Formáty:** HTML export prohlížeče (vezme vrstvy, skupiny, barvy, čísla místností i výchozí pohled), SVG (vrstvy = skupiny `<g>` s `id`, `inkscape:label` nebo `data-name`), obrázek PNG/JPG/WebP (bez vrstev). Větší soubor než limit hostingu zabalte do `.gz`.
+*   **Bezpečnost:** SVG se při nahrání čistí podle whitelistu prvků a atributů (žádné skripty, odkazy, `url()`, `foreignObject`, DOCTYPE/ENTITY), obrázky se převzorkují přes GD. Soubory leží v `assets/uploads/site_plans/` (přímý přístup zakázán) a vydávají se jen přes aplikaci s kontrolou oprávnění a vlastní CSP. Situaci lze omezit na organizační úsek.
+*   **Pro další vývoj:** logika prohlížeče je v `assets/js/page-site-plan.js` (veřejné API `window.SitePlanViewer`: `setLayer`, `setGroup`, `onLayerChange`, `findRoom`, `setView`…), vzhled v `assets/css/site-plan.css`, import a čištění v `app/Core/SitePlanImporter.php` a `app/Core/SvgSanitizer.php`.
 
 Starší změny: viz verze 1.0.8 v historii repozitáře.
 

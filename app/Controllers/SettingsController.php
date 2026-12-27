@@ -10,7 +10,7 @@ class SettingsController {
             $settings[$row['setting_key']] = $row['setting_value'];
         }
 
-        foreach (['module_inspections', 'module_external_audits', 'module_output_templates', 'module_tickets'] as $modKey) {
+        foreach (['module_inspections', 'module_external_audits', 'module_output_templates', 'module_tickets', 'module_site_plans'] as $modKey) {
             if (!isset($settings[$modKey])) {
                 $settings[$modKey] = '1';
             }
@@ -36,6 +36,7 @@ class SettingsController {
                 'module_external_audits',
                 'module_output_templates',
                 'module_tickets',
+                'module_site_plans',
             ];
 
             $incoming = (array)($_POST['settings'] ?? []);
@@ -57,6 +58,7 @@ class SettingsController {
                 'module_external_audits',
                 'module_output_templates',
                 'module_tickets',
+                'module_site_plans',
             ];
             foreach ($checkboxKeys as $cbKey) {
                 $settings[$cbKey] = (isset($settings[$cbKey]) && $settings[$cbKey] === '1') ? '1' : '0';

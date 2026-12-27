@@ -1,0 +1,88 @@
+/* ==========================================================================
+   MODUL SITUACE – prohlížeč výkresu s vrstvami
+   Barvy výkresu (--sp-*) jsou nezávislé na motivu aplikace: pozadí výkresu
+   se přepíná tlačítkem "Pozadí" (data-bg="dark|light" na .splan).
+   ========================================================================== */
+.splan {
+    --sp-bg: #1b1e23; --sp-panel: #24282f; --sp-panel2: #2c313a; --sp-line: #3a404a;
+    --sp-text: #e6e8eb; --sp-muted: #9aa3ae; --sp-accent: #4fb3ff; --sp-fg: #ffffff; --sp-hl: #ffcc00;
+    display: flex; flex-direction: column;
+    height: calc(100vh - 110px); height: calc(100dvh - 110px); min-height: 420px;
+    background: var(--sp-bg); color: var(--sp-text);
+    border: 1px solid var(--sp-line); border-radius: 8px; overflow: hidden;
+    font-size: 14px; line-height: 1.35;
+}
+.splan[data-bg="light"] {
+    --sp-bg: #ffffff; --sp-panel: #f6f7f9; --sp-panel2: #eceef2; --sp-line: #d5d9e0;
+    --sp-text: #1d2128; --sp-muted: #5f6875; --sp-accent: #0a6fd6; --sp-fg: #000000; --sp-hl: #e0218a;
+}
+.splan *, .splan *::before, .splan *::after { box-sizing: border-box; }
+
+.splan-toolbar { display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: var(--sp-panel); border-bottom: 1px solid var(--sp-line); flex-wrap: wrap; }
+.splan-spacer { flex: 1; }
+.splan-search { display: flex; gap: 4px; align-items: center; }
+.splan-input { font: inherit; color: inherit; background: var(--sp-bg); border: 1px solid var(--sp-line); border-radius: 6px; padding: 5px 8px; }
+.splan-search .splan-input { width: 150px; }
+select.splan-input { max-width: 220px; }
+.splan-btn { font: inherit; color: inherit; background: var(--sp-panel2); border: 1px solid var(--sp-line); border-radius: 6px; padding: 4px 9px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; }
+.splan-btn:hover { border-color: var(--sp-accent); }
+.splan-btn .material-symbols-outlined { font-size: 18px; }
+
+.splan-main { flex: 1; display: flex; min-height: 0; position: relative; }
+.splan-stage { flex: 1; position: relative; overflow: hidden; touch-action: none; cursor: grab; background: var(--sp-bg); }
+.splan-stage.drag { cursor: grabbing; }
+
+/* Výkres */
+.splan-svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; }
+.splan-svg path:not([fill]):not(.kf) { fill: none; }
+.splan-svg path { vector-effect: non-scaling-stroke; stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; }
+.splan-svg path[fill], .splan-svg path.kf { vector-effect: none; }
+.splan-svg path.w { stroke-width: 2; }
+.splan-svg .ks { stroke: var(--sp-fg); }
+.splan-svg .kf { fill: var(--sp-fg); }
+.splan-svg text { font-family: Arial, "Arial Narrow", Helvetica, sans-serif; stroke: none; white-space: pre; }
+.splan-svg image { image-rendering: auto; }
+.splan-hl { fill: none; stroke: var(--sp-hl); vector-effect: non-scaling-stroke; stroke-width: 3; }
+
+.splan-status { position: absolute; left: 10px; bottom: 8px; font-size: 12px; color: var(--sp-muted); background: var(--sp-panel); opacity: .9; padding: 3px 8px; border-radius: 5px; pointer-events: none; }
+.splan-msg { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: var(--sp-panel); border: 1px solid var(--sp-line); padding: 6px 12px; border-radius: 6px; display: none; z-index: 6; }
+.splan-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--sp-muted); pointer-events: none; }
+
+/* Panel vrstev */
+.splan-panel { width: 320px; max-width: 85%; background: var(--sp-panel); border-left: 1px solid var(--sp-line); display: flex; flex-direction: column; min-height: 0; }
+.splan-panel.hidden { display: none; }
+.splan-ptools { padding: 10px; border-bottom: 1px solid var(--sp-line); display: flex; flex-direction: column; gap: 8px; }
+.splan-ptools .splan-input { width: 100%; }
+.splan-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.splan-layers { overflow: auto; flex: 1; padding: 4px 0 12px; }
+.splan-layers details { border-bottom: 1px solid var(--sp-line); }
+.splan-layers summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 8px 10px; cursor: pointer; font-weight: 600; user-select: none; }
+.splan-layers summary::-webkit-details-marker { display: none; }
+.splan-layers summary .arr { width: 10px; color: var(--sp-muted); transition: transform .15s; }
+.splan-layers details[open] summary .arr { transform: rotate(90deg); }
+.splan-layers .cnt { margin-left: auto; color: var(--sp-muted); font-weight: 400; font-size: 12px; }
+.splan-layers .lay { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 30px; cursor: pointer; }
+.splan-layers .lay:hover { background: var(--sp-panel2); }
+.splan-layers .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.splan-layers .sw { width: 12px; height: 12px; border-radius: 2px; border: 1px solid var(--sp-line); flex: none; background: var(--sp-fg); }
+.splan-layers input[type=checkbox] { accent-color: var(--sp-accent); width: 16px; height: 16px; margin: 0; flex: none; }
+
+@media (max-width: 768px) {
+    .splan { height: calc(100vh - 170px); height: calc(100dvh - 170px); border-radius: 0; }
+    .splan-btn .t { display: none; }
+    .splan-search { flex: 1 1 100%; order: -1; }
+    select.splan-input { flex: 1 1 100%; max-width: none; order: -2; }
+    .splan-search .splan-input { width: 100%; min-width: 0; flex: 1; }
+    .splan-panel { position: absolute; right: 0; top: 0; bottom: 0; z-index: 5; box-shadow: -4px 0 16px rgba(0,0,0,.35); }
+}
+
+/* Správa vrstev (administrace) */
+.splan-admin-table input[type=text] { width: 100%; padding: 5px 7px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--card-bg); color: var(--text-main); }
+.splan-admin-table input[type=number] { width: 80px; padding: 5px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--card-bg); color: var(--text-main); }
+.splan-admin-table input[type=color] { width: 36px; height: 28px; padding: 0; border: 1px solid var(--border-color); border-radius: 4px; background: none; }
+.splan-admin-table tr.missing td { opacity: .5; }
+.splan-admin-table td.c { text-align: center; }
+.splan-admin-table .src { font-size: .8em; color: var(--text-muted); }
+.splan-flash { padding: 12px 15px; border-radius: 6px; margin-bottom: 15px; }
+.splan-flash.success { border-left: 4px solid var(--success); background: var(--card-bg); }
+.splan-flash.error { border-left: 4px solid var(--danger); background: var(--card-bg); color: var(--danger); }

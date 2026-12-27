@@ -34,6 +34,7 @@ class SettingModel {
             'module_external_audits',
             'module_output_templates',
             'module_tickets',
+            'module_site_plans',
         ];
         if (!in_array($moduleKey, $allowedModules, true)) {
             return true;

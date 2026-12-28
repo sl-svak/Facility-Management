@@ -72,7 +72,7 @@ $baseUrl = $protocol . $host . $path;
                         ?>
                         <tr>
                             <td style="color: var(--text-muted);">#<?= $a['id'] ?></td>
-                            <td style="font-weight: bold; color: var(--primary);"><?= htmlspecialchars($a['name']) ?></td>
+                            <td style="font-weight: bold; color: var(--heading);"><?= htmlspecialchars($a['name']) ?></td>
                             <td>
                                 <?php if (!empty($a['department_name'])): ?>
                                     <span style="background: rgba(41, 128, 185, 0.1); color: var(--info); padding: 4px 8px; border-radius: 12px; font-size: 0.85em; font-weight: bold;">

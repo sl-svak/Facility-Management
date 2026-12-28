@@ -97,7 +97,7 @@ $formSchema = $isEdit ? $editTemplate['schema_json'] : '[]';
                 <?php foreach ($templates as$tpl): ?>
                     <li style="padding: 15px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; <?= ($isEdit && $tpl['id'] ==$editTemplate['id']) ? 'background: rgba(41, 128, 185, 0.1);' : '' ?>">
                         <div>
-                            <strong style="color: var(--primary); font-size: 1.1em;"><?= htmlspecialchars($tpl['title']) ?></strong><br>
+                            <strong style="color: var(--heading); font-size: 1.1em;"><?= htmlspecialchars($tpl['title']) ?></strong><br>
                             <span style="font-size: 0.85em; color: var(--text-muted); display: inline-flex; align-items: center; margin-top: 4px;">
                                 <span class="material-symbols-outlined" style="font-size: 1.1em; margin-right: 4px;">schedule</span> 
                                 Odhad: <?= $tpl['estimated_minutes'] ?> min 

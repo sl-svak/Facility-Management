@@ -11,33 +11,33 @@
     </p>
 
     <?php if (empty($logs)): ?>
-        <p style="color: #777; font-style: italic;">Zatím nejsou k dispozici žádné záznamy o přihlášení.</p>
+        <p style="color: var(--text-muted); font-style: italic;">Zatím nejsou k dispozici žádné záznamy o přihlášení.</p>
     <?php else: ?>
         <div style="overflow-x: auto;">
             <table style="width: 100%; border-collapse: collapse; text-align: left;">
                 <thead>
-                    <tr style="border-bottom: 2px solid #ddd; background: #f9f9f9;">
-                        <th style="padding: 12px; color: #333;">Datum a čas</th>
-                        <th style="padding: 12px; color: #333;">Zadané jméno</th>
-                        <th style="padding: 12px; color: #333;">IP adresa</th>
-                        <th style="padding: 12px; color: #333;">Výsledek</th>
-                        <th style="padding: 12px; color: #333;">Zařízení / Prohlížeč</th>
+                    <tr style="border-bottom: 2px solid var(--border-color); background: var(--background);">
+                        <th style="padding: 12px; color: var(--text-main);">Datum a čas</th>
+                        <th style="padding: 12px; color: var(--text-main);">Zadané jméno</th>
+                        <th style="padding: 12px; color: var(--text-main);">IP adresa</th>
+                        <th style="padding: 12px; color: var(--text-main);">Výsledek</th>
+                        <th style="padding: 12px; color: var(--text-main);">Zařízení / Prohlížeč</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php foreach ($logs as $log): ?>
-                        <tr style="border-bottom: 1px solid #eee;">
+                        <tr style="border-bottom: 1px solid var(--border-color);">
                             <td style="padding: 12px; white-space: nowrap;"><strong><?= date('d.m.Y H:i:s', strtotime($log['attempt_time'])) ?></strong></td>
-                            <td style="padding: 12px; font-weight: bold; color: var(--primary);"><?= htmlspecialchars($log['username']) ?></td>
-                            <td style="padding: 12px; font-family: monospace; color: #555;"><?= htmlspecialchars($log['ip_address']) ?></td>
+                            <td style="padding: 12px; font-weight: bold; color: var(--heading);"><?= htmlspecialchars($log['username']) ?></td>
+                            <td style="padding: 12px; font-family: monospace; color: var(--text-muted);"><?= htmlspecialchars($log['ip_address']) ?></td>
                             <td style="padding: 12px;">
                                 <?php if ($log['status'] === 'success'): ?>
-                                    <span style="background: #eafaf1; color: #27ae60; padding: 4px 10px; border-radius: 4px; font-weight: bold; font-size: 0.85em;">Úspěch</span>
+                                    <span class="light-box" style="background: #eafaf1; color: #27ae60; padding: 4px 10px; border-radius: 4px; font-weight: bold; font-size: 0.85em;">Úspěch</span>
                                 <?php else: ?>
-                                    <span style="background: #fdeeed; color: #e74c3c; padding: 4px 10px; border-radius: 4px; font-weight: bold; font-size: 0.85em;">Zamítnuto</span>
+                                    <span class="light-box" style="background: #fdeeed; color: #e74c3c; padding: 4px 10px; border-radius: 4px; font-weight: bold; font-size: 0.85em;">Zamítnuto</span>
                                 <?php endif; ?>
                             </td>
-                            <td style="padding: 12px; font-size: 0.85em; color: #777;" title="<?= htmlspecialchars($log['user_agent']) ?>">
+                            <td style="padding: 12px; font-size: 0.85em; color: var(--text-muted);" title="<?= htmlspecialchars($log['user_agent']) ?>">
                                 <?= htmlspecialchars(mb_substr($log['user_agent'], 0, 50)) ?>...
                             </td>
                         </tr>

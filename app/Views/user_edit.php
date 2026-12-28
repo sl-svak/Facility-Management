@@ -3,7 +3,7 @@
 <div class="card card-primary-top" style="max-width: 600px; margin: 0 auto;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
         <h3 style="margin: 0;">
-            <span class="material-symbols-outlined" style="vertical-align: middle; color: var(--primary);">manage_accounts</span> 
+            <span class="material-symbols-outlined" style="vertical-align: middle; color: var(--heading);">manage_accounts</span> 
             Úprava uživatele: <?= htmlspecialchars($user['username']) ?>
         </h3>
         <a href="index.php?page=users" class="btn" style="background: #95a5a6; text-decoration: none;">
@@ -67,7 +67,8 @@
 
         <div style="margin-bottom: 25px; background: rgba(0,0,0,0.02); padding: 15px; border-radius: 6px; border: 1px dashed var(--border-color);">
             <label style="display: block; font-weight: bold; margin-bottom: 5px; color: var(--text-muted);">Nové heslo</label>
-            <input type="password" name="password" placeholder="Vyplňte pouze pokud chcete heslo změnit" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; box-sizing: border-box; background: var(--card-bg); color: var(--text-main);">
+            <input type="password" name="password" placeholder="Vyplňte pouze pokud chcete heslo změnit" data-password-rules="<?= Auth::PASSWORD_MIN_LENGTH ?>" autocomplete="new-password" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; box-sizing: border-box; background: var(--card-bg); color: var(--text-main);">
+            <?php require APP_ROOT . '/app/Views/password_rules.php'; ?>
         </div>
 
         <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 1.05em;">

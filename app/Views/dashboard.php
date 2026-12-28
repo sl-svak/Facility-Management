@@ -72,6 +72,8 @@ $extAttention = array_merge($external_lights['red'] ?? [], $external_lights['yel
                             <td>
                                 <?php if ($tl['status'] === 'red'): ?>
                                     <span class="badge badge-open badge-icon"><span class="material-symbols-outlined">error</span> PROPADLÉ</span>
+                                <?php elseif ($tl['status'] === 'new'): ?>
+                                    <span class="badge badge-info badge-icon"><span class="material-symbols-outlined">schedule</span> ČEKÁ NA PRVNÍ KONTROLU</span>
                                 <?php elseif ($tl['status'] === 'orange'): ?>
                                     <span class="badge badge-warning badge-icon"><span class="material-symbols-outlined">warning</span> BLÍŽÍ SE</span>
                                 <?php else: ?>
@@ -83,8 +85,8 @@ $extAttention = array_merge($external_lights['red'] ?? [], $external_lights['yel
                             <td><?= !empty($tl['last_inspection']) ? date('d.m.Y', strtotime((string)$tl['last_inspection'])) : '---' ?></td>
                             <td class="<?= $tl['status'] === 'red' ? 'due-danger' : ($tl['status'] === 'orange' ? 'due-warning' : 'due-ok') ?>">
                                 <?= htmlspecialchars((string)$tl['next_due_formatted'], ENT_QUOTES, 'UTF-8') ?>
-                                <?php if ($tl['status'] !== 'green' && !empty($tl['last_inspection'])): ?>
-                                    <br><span class="text-small text-muted" style="font-weight: normal;">(Zbývá <?= (int)$tl['days_remaining'] ?> dní)</span>
+                                <?php if ($tl['status'] !== 'green'): ?>
+                                    <br><span class="text-small text-muted" style="font-weight: normal;">(<?= $tl['days_remaining'] < 0 ? 'Po termínu ' . abs((int)$tl['days_remaining']) : 'Zbývá ' . (int)$tl['days_remaining'] ?> dní)</span>
                                 <?php endif; ?>
                             </td>
                         </tr>

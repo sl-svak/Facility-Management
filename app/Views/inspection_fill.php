@@ -50,9 +50,9 @@ $lastInspectionMeta = $lastInspectionMeta ?? null;
                 $fieldName = str_replace('Podpist', 'Podpis', $fieldName);
             }
             $fieldType = (string)($field['type'] ?? 'text');
-            $isRequired = !empty($field['required']);
-            $requiredAttr = $isRequired ? 'required' : '';
             $isStatusField = ($fieldType === 'asset_status');
+            $isRequired = $isStatusField || !empty($field['required']);
+            $requiredAttr = $isRequired ? 'required' : '';
             $blockClass = $isStatusField ? 'form-field-block' : 'form-field-block hidable-block';
             $nameAttr = htmlspecialchars(FormModel::encodeFieldKey($fieldId), ENT_QUOTES, 'UTF-8');
 
@@ -80,18 +80,15 @@ $lastInspectionMeta = $lastInspectionMeta ?? null;
                 <?php endif; ?>
 
                 <?php if ($isStatusField): ?>
+                    <?php // Stav se záměrně nepředvyplňuje: přehlédnutá volba by odstavené zařízení vrátila do provozu ?>
                     <div style="display: flex; gap: 15px;">
-                        <label style="flex: 1; text-align: center; padding: 12px; border: 2px solid var(--info); border-radius: 6px; cursor: pointer; background: rgba(41, 128, 185, 0.1); font-weight: bold; color: var(--info); margin: 0;">
-                            <input type="radio" name="data[<?= $nameAttr ?>]" value="V provozu" checked data-change="toggleFormFields" style="margin-right: 5px; transform: scale(1.2);"> V provozu
-                        </label>
-                        <label style="flex: 1; text-align: center; padding: 12px; border: 2px solid var(--text-muted); border-radius: 6px; cursor: pointer; background: var(--background); font-weight: bold; color: var(--text-muted); margin: 0;">
-                            <input type="radio" name="data[<?= $nameAttr ?>]" value="Odstaveno" data-change="toggleFormFields" style="margin-right: 5px; transform: scale(1.2);"> Odstaveno
-                        </label>
+                        <label class="radio-btn-neutral"><input type="radio" name="data[<?= $nameAttr ?>]" value="V provozu" required data-change="toggleFormFields" style="margin-right: 5px; transform: scale(1.2);"> V provozu</label>
+                        <label class="radio-btn-neutral"><input type="radio" name="data[<?= $nameAttr ?>]" value="Odstaveno" required data-change="toggleFormFields" style="margin-right: 5px; transform: scale(1.2);"> Odstaveno</label>
                     </div>
                 <?php elseif ($fieldType === 'radio_ok_ko' || $fieldType === 'status_ok_ko'): ?>
                     <div style="display: flex; gap: 15px;">
-                        <label class="radio-btn-ok"><input type="radio" name="data[<?= $nameAttr ?>]" value="OK" <?= $requiredAttr ?> style="margin-right: 5px; transform: scale(1.2);"> OK (V pořádku)</label>
-                        <label class="radio-btn-ko"><input type="radio" name="data[<?= $nameAttr ?>]" value="KO" <?= $requiredAttr ?> style="margin-right: 5px; transform: scale(1.2);"> KO (Závada)</label>
+                        <label class="radio-btn-ok"><input type="radio" name="data[<?= $nameAttr ?>]" value="OK" <?= $requiredAttr ?> style="margin-right: 5px; transform: scale(1.2);"> OK</label>
+                        <label class="radio-btn-ko"><input type="radio" name="data[<?= $nameAttr ?>]" value="KO" <?= $requiredAttr ?> style="margin-right: 5px; transform: scale(1.2);"> Závada</label>
                     </div>
                 <?php elseif ($fieldType === 'radio_yes_no'): ?>
                     <div style="display: flex; gap: 15px;">
@@ -154,6 +151,6 @@ $lastInspectionMeta = $lastInspectionMeta ?? null;
         <button type="submit" class="btn btn-success" style="width: 100%; padding: 16px; font-size: 1.1em; border-radius: 6px; box-shadow: 0 4px 6px rgba(39, 174, 96, 0.2); margin-top: 20px;">
             <span class="material-symbols-outlined" style="vertical-align: middle;">check_circle</span> Odeslat a uložit
         </button>
-        <a href="index.php?page=qr_reader" class="btn" style="margin-top: 10px; display: block; text-align: center;">Zpět</a>
+        <a href="index.php?page=scan&hash=<?= urlencode((string)$asset['qr_hash']) ?>" class="btn" style="margin-top: 10px; display: block; text-align: center;">Zpět</a>
     </form>
 </div>

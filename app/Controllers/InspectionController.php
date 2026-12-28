@@ -287,7 +287,8 @@ class InspectionController {
                 }
                 $labelMap[$fId] = $f['label'] ?? $fId;
                 $fieldType = $f['type'] ?? 'text';
-                $isRequired = !empty($f['required']) && !($isStoppedSubmit && $fieldType !== 'asset_status');
+                // Provozní stav je povinný vždy, i když to starší šablona nemá nastavené
+                $isRequired = $fieldType === 'asset_status' || (!empty($f['required']) && !$isStoppedSubmit);
 
                 if ($fieldType === 'signature') {
                     $signatureFields[] = $fId;

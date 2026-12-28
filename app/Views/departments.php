@@ -9,7 +9,7 @@
 <div class="grid-2">
     <!-- Formulář pro vytvoření úseku -->
     <div class="card card-primary-top">
-        <h3 style="margin-top: 0; color: var(--primary);">
+        <h3 style="margin-top: 0; color: var(--heading);">
             <span class="material-symbols-outlined" style="vertical-align: middle;">domain_add</span> Přidat nový úsek
         </h3>
         <p style="color: var(--text-muted); font-size: 0.9em; margin-bottom: 20px;">
@@ -49,7 +49,7 @@
                         <?php foreach ($departments as $d): ?>
                             <tr>
                                 <td style="color: var(--text-muted);">#<?= $d['id'] ?></td>
-                                <td style="font-weight: bold; color: var(--primary);"><?= htmlspecialchars($d['name']) ?></td>
+                                <td style="font-weight: bold; color: var(--heading);"><?= htmlspecialchars($d['name']) ?></td>
                                 <td style="text-align: right;">
                                     <?php if (Auth::isAdmin()): ?>
                                     <form method="POST" action="index.php?page=department_delete" style="display: inline; margin: 0;">

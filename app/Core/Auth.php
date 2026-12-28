@@ -240,15 +240,17 @@ class Auth {
         return "({$tableAlias}.department_id IN ($in) OR {$tableAlias}.department_id IS NULL)";
     }
 
+    const PASSWORD_MIN_LENGTH = 12;
+
     /**
-     * Validace síly hesla
+     * Validace síly hesla (stejné podmínky ukazuje uživateli app/Views/password_rules.php)
      */
     public static function validatePasswordPolicy($password) {
-        if (strlen($password) < 12) {
-            return "Heslo musí obsahovat alespoň 12 znaků.";
+        if (mb_strlen($password) < self::PASSWORD_MIN_LENGTH) {
+            return "Heslo musí obsahovat alespoň " . self::PASSWORD_MIN_LENGTH . " znaků.";
         }
         if (!preg_match('/[A-Z]/', $password) || !preg_match('/[a-z]/', $password) || !preg_match('/[0-9]/', $password)) {
-            return "Heslo musí obsahovat velká, malá písmena a číslice.";
+            return "Heslo musí obsahovat velké písmeno (A–Z), malé písmeno (a–z) a číslici.";
         }
         return true;
     }

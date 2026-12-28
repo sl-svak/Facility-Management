@@ -3,6 +3,7 @@
    ========================================================================== */
 :root {
     --primary: #2c3e50;
+    --heading: #2c3e50;
     --primary-hover: #1a252f;
     --success: #27ae60;
     --danger: #e74c3c;
@@ -198,6 +199,7 @@ body {
 /* Vynucený světlý režim */
 body.theme-light {
     --primary: #2c3e50;
+    --heading: #2c3e50;
     --background: #f4f7f6;
     --card-bg: #ffffff;
     --text-main: #333333;
@@ -210,6 +212,7 @@ body.theme-light .table th { background: rgba(0,0,0,0.02); }
 /* Vynucený tmavý režim */
 body.theme-dark {
     --primary: #34495e;
+    --heading: #9ecbf0;
     --primary-hover: #465c71;
     --background: #121212;
     --card-bg: #1e1e1e;
@@ -226,6 +229,7 @@ body.theme-dark .badge-closed { background: #153820; color: #a8deb8; }
 @media (prefers-color-scheme: dark) {
     body:not(.theme-light) {
         --primary: #34495e;
+    --heading: #9ecbf0;
         --primary-hover: #465c71;
         --background: #121212;
         --card-bg: #1e1e1e;
@@ -390,7 +394,7 @@ body.theme-dark .badge-closed { background: #153820; color: #a8deb8; }
 .empty-note { color: var(--text-muted); font-style: italic; }
 .text-muted { color: var(--text-muted); }
 .text-strong { font-weight: bold; color: var(--text-main); }
-.text-primary-strong { font-weight: bold; color: var(--primary); }
+.text-primary-strong { font-weight: bold; color: var(--heading); }
 .text-small { font-size: 0.85em; }
 .mt-15 { margin-top: 15px; }
 
@@ -468,7 +472,7 @@ textarea.form-control { min-height: 70px; resize: vertical; }
     backdrop-filter: blur(2px);
 }
 .modal-card { width: 100%; max-width: 500px; margin: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); max-height: 90vh; overflow-y: auto; }
-.modal-card .card-title { color: var(--primary); }
+.modal-card .card-title { color: var(--heading); }
 .modal-subtitle { font-weight: bold; color: var(--text-main); margin-bottom: 20px; font-size: 1.1em; }
 
 /* Jednoduchý seznam v kartě */
@@ -479,3 +483,13 @@ textarea.form-control { min-height: 70px; resize: vertical; }
 body.app-font-condensed { font-family: 'Roboto Condensed', 'Segoe UI', Tahoma, sans-serif; }
 body.app-font-system { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
 body.app-font-condensed:not(.font-large), body.app-font-system:not(.font-large) { font-size: 14px; }
+
+/* Podmínky hesla pod polem (app/Views/password_rules.php) */
+.password-rules { list-style: none; margin: 8px 0 0 0; padding: 0; font-size: 0.85em; color: var(--text-muted); }
+.password-rules li { padding: 2px 0; }
+.password-rules li::before { content: "○"; display: inline-block; width: 1.4em; }
+.password-rules li.ok { color: var(--success); font-weight: bold; }
+.password-rules li.ok::before { content: "✓"; }
+
+/* Světlé barevné rámečky (upozornění, potvrzení) zůstávají světlé i v tmavém motivu, text v nich musí být tmavý */
+.light-box { --heading: #2c3e50; --text-main: #333333; --text-muted: #555555; --card-bg: #ffffff; --background: #f4f7f6; --border-color: #dddddd; color: #333333; }

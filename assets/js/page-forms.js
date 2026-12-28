@@ -45,9 +45,9 @@
         let min = null, max = null, unit = '';
 
         if (type === 'numeric_limit') {
-            min = promptLimit("Zadejte MINIMÁLNÍ povolenou hodnotu (nebo nechte prázdné):", "0");
+            min = promptLimit("Zadejte MINIMÁLNÍ povolenou hodnotu (prázdné = bez limitu):", "");
             if (min === undefined) return;
-            max = promptLimit("Zadejte MAXIMÁLNÍ povolenou hodnotu (nebo nechte prázdné):", "14");
+            max = promptLimit("Zadejte MAXIMÁLNÍ povolenou hodnotu (prázdné = bez limitu):", "");
             if (max === undefined) return;
             unit = prompt("Zadejte jednotku (např. mg/l, °C, bar):", "");
         } else if (type === 'meter_reading') {

@@ -10,7 +10,7 @@
         
         <!-- Levý sloupec: Informace o závadě -->
         <div style="flex: 1; min-width: 300px;">
-            <h3 style="margin-top: 0; color: var(--primary);">Informace o hlášení</h3>
+            <h3 style="margin-top: 0; color: var(--heading);">Informace o hlášení</h3>
             <table class="table">
                 <tr>
                     <td style="width: 150px; color: var(--text-muted);">Založeno:</td>
@@ -38,7 +38,7 @@
 
             <?php if (!empty($ticket['inspection_id'])): ?>
                 <h4 style="margin-top: 25px;">Údaje z revize, která závadu odhalila</h4>
-                <div style="background: #fafafa; padding: 15px; border-radius: 4px; border: 1px solid #eee; font-size: 0.9em;">
+                <div style="background: var(--background); padding: 15px; border-radius: 4px; border: 1px solid var(--border-color); font-size: 0.9em;">
                     <div style="margin-bottom: 10px;">
                         <strong>Kontroloval:</strong> <?= htmlspecialchars($ticket['first_name'] . ' ' .$ticket['last_name']) ?> <br>
                         <strong>Kdy:</strong> <?= date('d.m.Y H:i', strtotime($ticket['inspection_date'])) ?>
@@ -107,7 +107,7 @@
         <!-- Pravý sloupec: Řešení / Formulář -->
         <div style="flex: 1; min-width: 300px;">
             <?php if ($ticket['status'] === 'open'): ?>
-                <div style="background: #e8f4f8; padding: 20px; border-radius: 8px; border: 1px solid #bce0ee;">
+                <div class="light-box" style="background: #e8f4f8; padding: 20px; border-radius: 8px; border: 1px solid #bce0ee;">
                     <h3 style="margin-top: 0; color: #2980b9;">Vyřešit závadu</h3>
                     
                     <form method="POST" action="index.php?page=ticket_resolve" id="resolveForm" data-submit="validateResolution">
@@ -159,7 +159,7 @@
                     </form>
                 </div>
             <?php else: ?>
-                <div style="background: #e8f5e9; padding: 20px; border-radius: 8px; border: 1px solid #c3e6cb;">
+                <div class="light-box" style="background: #e8f5e9; padding: 20px; border-radius: 8px; border: 1px solid #c3e6cb;">
                     <h3 style="margin-top: 0; color: #155724; display: flex; align-items: center; gap: 8px;">
                         <span class="material-symbols-outlined">check_circle</span> Údaje o vyřešení
                     </h3>

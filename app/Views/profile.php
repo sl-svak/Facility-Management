@@ -3,20 +3,20 @@
 <div style="max-width: 600px; margin: 0 auto;">
     
     <?php if ($forced): ?>
-        <div style="background: #fff3cd; color: #856404; padding: 15px; border-radius: 4px; margin-bottom: 20px; border: 1px solid #ffeeba; text-align: center;">
+        <div class="light-box" style="background: #fff3cd; color: #856404; padding: 15px; border-radius: 4px; margin-bottom: 20px; border: 1px solid #ffeeba; text-align: center;">
             <strong>Z bezpečnostních důvodů si prosím nastavte nové osobní heslo.</strong><br>
             <span style="font-size: 0.9em;">Až do změny hesla nelze systém používat.</span>
         </div>
     <?php endif; ?>
 
     <?php if ($error): ?>
-        <div style="background: #f8d7da; color: #721c24; padding: 12px; border-radius: 4px; margin-bottom: 20px; border: 1px solid #f5c6cb;">
+        <div class="light-box" style="background: #f8d7da; color: #721c24; padding: 12px; border-radius: 4px; margin-bottom: 20px; border: 1px solid #f5c6cb;">
             <span class="material-symbols-outlined" style="vertical-align: middle;">error</span> <?= htmlspecialchars($error) ?>
         </div>
     <?php endif; ?>
 
     <?php if ($success): ?>
-        <div style="background: #d4edda; color: #155724; padding: 12px; border-radius: 4px; margin-bottom: 20px; border: 1px solid #c3e6cb;">
+        <div class="light-box" style="background: #d4edda; color: #155724; padding: 12px; border-radius: 4px; margin-bottom: 20px; border: 1px solid #c3e6cb;">
             <span class="material-symbols-outlined" style="vertical-align: middle;">check_circle</span> <?= htmlspecialchars($success) ?>
         </div>
     <?php endif; ?>
@@ -24,7 +24,7 @@
     <!-- 1. KARTA: NASTAVENÍ VZHLEDU -->
     <?php if (!$forced): ?>
     <div class="card card-primary-top">
-        <h3 style="margin-top: 0; color: var(--primary); border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+        <h3 style="margin-top: 0; color: var(--heading); border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
             <span class="material-symbols-outlined" style="vertical-align: middle;">palette</span> Nastavení vzhledu a chování
         </h3>
         
@@ -67,7 +67,7 @@
 
     <!-- 2. KARTA: ZMĚNA HESLA -->
     <div class="card card-primary-top">
-        <h3 style="margin-top: 0; color: var(--primary); border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+        <h3 style="margin-top: 0; color: var(--heading); border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
             <span class="material-symbols-outlined" style="vertical-align: middle;">lock</span> Změna hesla
         </h3>
         <form method="POST" action="index.php?page=profile_save">
@@ -81,13 +81,13 @@
 
             <div style="margin-bottom: 15px;">
                 <label style="display: block; font-weight: bold; margin-bottom: 5px;">Nové heslo</label>
-                <input type="password" name="new_password" required minlength="6" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; background: var(--card-bg); color: var(--text-main);">
-                <small style="color: var(--text-muted);">Minimální délka: 6 znaků</small>
+                <input type="password" name="new_password" id="newPassword" required data-password-rules="<?= Auth::PASSWORD_MIN_LENGTH ?>" autocomplete="new-password" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; background: var(--card-bg); color: var(--text-main);">
+                <?php require APP_ROOT . '/app/Views/password_rules.php'; ?>
             </div>
 
             <div style="margin-bottom: 25px;">
                 <label style="display: block; font-weight: bold; margin-bottom: 5px;">Potvrzení nového hesla</label>
-                <input type="password" name="confirm_password" required minlength="6" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; background: var(--card-bg); color: var(--text-main);">
+                <input type="password" name="confirm_password" required data-password-confirm="newPassword" autocomplete="new-password" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; background: var(--card-bg); color: var(--text-main);">
             </div>
 
             <button type="submit" class="btn btn-primary btn-block">

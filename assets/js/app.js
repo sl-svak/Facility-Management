@@ -73,6 +73,32 @@ document.addEventListener('submit', function (e) {
     }
 }, true);
 
+// ==========================================
+// PODMÍNKY HESLA: seznam pod polem se při psaní odškrtává, nevyhovující heslo nejde odeslat
+// ==========================================
+function checkPasswordFields() {
+    document.querySelectorAll('input[data-password-rules]').forEach(input => {
+        const value = input.value;
+        const passed = {
+            length: Array.from(value).length >= parseInt(input.dataset.passwordRules, 10),
+            upper: /[A-Z]/.test(value),
+            lower: /[a-z]/.test(value),
+            digit: /[0-9]/.test(value)
+        };
+        const list = input.parentElement.querySelector('.password-rules');
+        if (list) list.querySelectorAll('[data-rule]').forEach(li => li.classList.toggle('ok', passed[li.dataset.rule]));
+        const valid = Object.values(passed).every(Boolean);
+        input.setCustomValidity(value === '' || valid ? '' : 'Heslo zatím nesplňuje všechny podmínky uvedené pod polem.');
+    });
+    document.querySelectorAll('input[data-password-confirm]').forEach(input => {
+        const source = document.getElementById(input.dataset.passwordConfirm);
+        input.setCustomValidity(input.value !== '' && source && input.value !== source.value ? 'Hesla se neshodují.' : '');
+    });
+}
+document.addEventListener('input', function (e) {
+    if (e.target.matches && e.target.matches('input[type="password"]')) checkPasswordFields();
+});
+
 // Service worker (offline záloha statických souborů)
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {

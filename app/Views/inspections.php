@@ -22,7 +22,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         
         <div style="flex: 1; min-width: 200px;">
             <label style="display: block; font-weight: bold; margin-bottom: 5px; color: var(--text-muted);">Zařízení / Stroj</label>
-            <select name="asset_id" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; background: #fff;">
+            <select name="asset_id" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--card-bg); color: var(--text-main);">
                 <option value="0">-- Všechna zařízení --</option>
                 <?php foreach($assets as $a): ?>
                     <option value="<?= $a['id'] ?>" <?= ($filter_asset == $a['id']) ? 'selected' : '' ?>>
@@ -34,7 +34,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         
         <div style="flex: 1; min-width: 200px;">
             <label style="display: block; font-weight: bold; margin-bottom: 5px; color: var(--text-muted);">Výsledek kontroly</label>
-            <select name="status" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; background: #fff;">
+            <select name="status" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--card-bg); color: var(--text-main);">
                 <option value="">-- Všechny stavy --</option>
                 <option value="OK" <?= ($filter_status === 'OK') ? 'selected' : '' ?>>V pořádku (OK)</option>
                 <option value="KO" <?= ($filter_status === 'KO') ? 'selected' : '' ?>>Závada (KO)</option>
@@ -80,7 +80,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
                                     </span>
                                 <?php endif; ?>
                             </td>
-                            <td style="font-weight: bold; color: var(--primary); padding-top: 15px;"><?= htmlspecialchars($insp['asset_name']) ?></td>
+                            <td style="font-weight: bold; color: var(--heading); padding-top: 15px;"><?= htmlspecialchars($insp['asset_name']) ?></td>
                             <td style="padding-top: 15px;"><?= htmlspecialchars($insp['template_name']) ?></td>
                             <td style="padding-top: 15px;"><?= htmlspecialchars($insp['first_name'] . ' ' . $insp['last_name']) ?></td>
                             <td style="padding-top: 15px;">
@@ -92,7 +92,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
                                     <span class="badge badge-open">KO</span>
                                 <?php endif; ?>
                             </td>
-                            <td style="font-size: 0.9em; background: #fafafa; padding-top: 15px;">
+                            <td style="font-size: 0.9em; background: var(--background); padding-top: 15px;">
                                 <?php 
                                     $data = json_decode($insp['data_json'], true);
                                     $currentMap = $allSchemas[$insp['form_template_id']] ?? []; 
@@ -145,16 +145,16 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
                         
                         <?php if ($insp['ticket_status'] === 'open'): ?>
                             <tr>
-                                <td colspan="6" style="padding: 0 15px 15px 15px; background: #fff; border-top: none;">
-                                    <div style="padding: 10px 15px; background: #f8d7da; border-left: 4px solid var(--danger); border-radius: 4px; width: 80%;">
+                                <td colspan="6" style="padding: 0 15px 15px 15px; background: var(--card-bg); border-top: none;">
+                                    <div class="light-box" style="padding: 10px 15px; background: #f8d7da; border-left: 4px solid var(--danger); border-radius: 4px; width: 80%;">
                                         <strong style="color: #721c24; display: flex; align-items: center; gap: 5px;"><span class="material-symbols-outlined">warning</span> Závada je aktuálně v řešení</strong>
                                     </div>
                                 </td>
                             </tr>
                         <?php elseif ($insp['ticket_status'] === 'closed'): ?>
                             <tr>
-                                <td colspan="6" style="padding: 0 15px 15px 15px; background: #fff; border-top: none;">
-                                    <div style="padding: 15px; background: #e8f5e9; border-left: 4px solid var(--success); border-radius: 4px; width: 80%;">
+                                <td colspan="6" style="padding: 0 15px 15px 15px; background: var(--card-bg); border-top: none;">
+                                    <div class="light-box" style="padding: 15px; background: #e8f5e9; border-left: 4px solid var(--success); border-radius: 4px; width: 80%;">
                                         <strong style="color: #155724; display: flex; align-items: center; gap: 5px; margin-bottom: 5px;"><span class="material-symbols-outlined">verified</span> Závada byla odstraněna</strong>
                                         <div style="color: var(--text-main); margin-bottom: 10px; font-style: italic;">"<?= nl2br(htmlspecialchars($insp['resolution_text'] ?? '')) ?>"</div>
                                         <div style="color: var(--text-muted); font-size: 0.9em; margin-bottom: 10px;"><strong>Technik:</strong> <?= htmlspecialchars($insp['res_first_name'] . ' ' . $insp['res_last_name']) ?></div>

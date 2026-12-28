@@ -3,7 +3,7 @@
 <div class="card card-primary-top" style="max-width: 600px; margin: 0 auto;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
         <h3 style="margin: 0; color: var(--text-main);">
-            <span class="material-symbols-outlined" style="vertical-align: middle; color: var(--primary);">edit_square</span> 
+            <span class="material-symbols-outlined" style="vertical-align: middle; color: var(--heading);">edit_square</span> 
             Úprava zařízení: <?= htmlspecialchars($asset['name']) ?>
         </h3>
         <!-- Opravené tlačítko Zpět: Poloprůhledné šedé pozadí a text reagující na tmavý režim -->

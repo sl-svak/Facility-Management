@@ -102,48 +102,34 @@ class DashboardController {
                     'days_remaining' => 0
                 ];
 
-                // Tiket "Opomenutá kontrola" u dosud nekontrolovaného zařízení vznikne až po uplynutí
-                // první periody od založení plánu, ne hned po jeho vytvoření.
-                $isMissed = true;
+                // Termín se počítá od poslední kontroly, u dosud nekontrolovaného zařízení od založení plánu.
+                $isNew = !$rule['last_inspection'];
+                $base_logical_time = strtotime((string)($isNew ? $rule['rule_created_at'] : $rule['last_inspection'])) - $offset_seconds;
+                $next_due_logical = strtotime("+{$rule['period_days']} days", strtotime(date('Y-m-d', $base_logical_time)));
 
-                if (!$rule['last_inspection']) {
-                    $planStart = strtotime(date('Y-m-d', strtotime((string)$rule['rule_created_at']) - $offset_seconds));
-                    $isMissed = strtotime("+{$rule['period_days']} days", $planStart) < $today_logical_midnight;
-                    $item['status'] = 'red';
-                    $item['next_due_formatted'] = 'Ihned (Nekontrolováno)';
-                    $item['sort_score'] = 1;
-                    $item['days_remaining'] = -1;
-                } else {
-                    $last_real_time = strtotime((string)$rule['last_inspection']);
-                    $last_logical_time = $last_real_time - $offset_seconds;
-                    $last_logical_date = strtotime(date('Y-m-d', $last_logical_time));
-
-                    $next_due_logical = strtotime("+{$rule['period_days']} days", $last_logical_date);
-
-                    if ((int)$workweek_days === 5) {
-                        $day_of_week = date('N', $next_due_logical);
-                        if ($day_of_week == 6) {
-                            $next_due_logical = strtotime("+2 days", $next_due_logical);
-                        } elseif ($day_of_week == 7) {
-                            $next_due_logical = strtotime("+1 day", $next_due_logical);
-                        }
+                if ((int)$workweek_days === 5) {
+                    $day_of_week = date('N', $next_due_logical);
+                    if ($day_of_week == 6) {
+                        $next_due_logical = strtotime("+2 days", $next_due_logical);
+                    } elseif ($day_of_week == 7) {
+                        $next_due_logical = strtotime("+1 day", $next_due_logical);
                     }
-
-                    $item['next_due_formatted'] = date('d.m.Y', $next_due_logical);
-
-                    $diff_seconds = $next_due_logical - $today_logical_midnight;
-                    $item['days_remaining'] = (int)round($diff_seconds / 86400);
                 }
+
+                $item['next_due_formatted'] = date('d.m.Y', $next_due_logical);
+                $item['days_remaining'] = (int)round(($next_due_logical - $today_logical_midnight) / 86400);
 
                 if ($item['days_remaining'] < 0) {
                     $item['status'] = 'red';
                     $item['sort_score'] = 1;
 
-                    if ($modTickets && $isMissed) {
+                    if ($modTickets) {
                         $ticketTitle = "Opomenutá kontrola: " . $rule['template_name'] . " (termín: " . $item['next_due_formatted'] . ")";
 
-                        $stmtCheck = $pdo->prepare("SELECT id FROM tickets WHERE asset_id = ? AND title = ?");
-                        $stmtCheck->execute([$rule['asset_id'], $ticketTitle]);
+                        $stmtCheck = $pdo->prepare("SELECT id FROM tickets WHERE asset_id = ? AND title IN (?, ?)");
+                        // Druhý název používala starší verze u první kontroly, tiket se nesmí založit znovu
+                        $legacyTitle = $isNew ? "Opomenutá kontrola: " . $rule['template_name'] . " (termín: Ihned (Nekontrolováno))" : $ticketTitle;
+                        $stmtCheck->execute([$rule['asset_id'], $ticketTitle, $legacyTitle]);
 
                         if (!$stmtCheck->fetchColumn()) {
                             $stmtInsert = $pdo->prepare("INSERT INTO tickets (asset_id, title, status) VALUES (?, ?, 'open')");
@@ -151,6 +137,9 @@ class DashboardController {
                             $stats['open_tickets']++;
                         }
                     }
+                } elseif ($isNew) {
+                    $item['status'] = 'new';
+                    $item['sort_score'] = 2;
                 } elseif ($item['days_remaining'] <= $rule['warning_days']) {
                     $item['status'] = 'orange';
                     $item['sort_score'] = 2;

@@ -468,7 +468,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <label>Uživatelské jméno (login)</label><input type="text" name="username" required>
                 <label>Jméno</label><input type="text" name="first_name" required>
                 <label>Příjmení</label><input type="text" name="last_name" required>
-                <label>Heslo administrátora (min. 12 znaků)</label><input type="password" name="password" minlength="12" required>
+                <label>Heslo administrátora (alespoň 12 znaků, velké a malé písmeno bez diakritiky a číslice)</label><input type="password" name="password" minlength="12" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{12,}" title="Alespoň 12 znaků, velké písmeno, malé písmeno a číslice" autocomplete="new-password" required>
                 <button type="submit" class="btn" style="background: #27ae60;">Dokončit instalaci</button>
             </form>
         <?php endif; ?>

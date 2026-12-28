@@ -70,7 +70,7 @@
                 <tbody>
                     <?php foreach ($rules as $r): ?>
                         <tr>
-                            <td style="font-weight: bold; color: var(--primary);"><?= htmlspecialchars($r['asset_name']) ?></td>
+                            <td style="font-weight: bold; color: var(--heading);"><?= htmlspecialchars($r['asset_name']) ?></td>
                             <td style="color: var(--text-main);"><span class="material-symbols-outlined" style="vertical-align: middle; font-size: 1.1em; color: var(--text-muted);">description</span> <?= htmlspecialchars($r['template_name']) ?></td>
                             <td>
                                 <span style="color: var(--text-main);">Každých <strong><?= $r['period_days'] ?> dní</strong></span><br>
@@ -102,7 +102,7 @@
 <!-- MODAL: Úprava lhůty -->
 <div id="editModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(2px);">
     <div class="card" style="width: 100%; max-width: 500px; margin: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
-        <h3 style="margin-top:0; color: var(--primary);">Změna lhůty plánu</h3>
+        <h3 style="margin-top:0; color: var(--heading);">Změna lhůty plánu</h3>
         <p id="editAssetName" style="font-weight: bold; color: var(--text-main); margin-bottom: 20px; font-size: 1.1em;"></p>
         
         <form method="POST" action="index.php?page=plan_update">
@@ -141,7 +141,7 @@
 <div id="historyModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(2px);">
     <div class="card" style="width: 100%; max-width: 800px; margin: 20px; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 15px;">
-            <h3 style="margin: 0; color: var(--primary);">Auditní deník: Změny lhůt</h3>
+            <h3 style="margin: 0; color: var(--heading);">Auditní deník: Změny lhůt</h3>
             <button type="button" data-modal-close="historyModal" style="background:none; border:none; font-size:1.5em; cursor:pointer; color: var(--text-muted);">&times;</button>
         </div>
         
@@ -154,7 +154,7 @@
                         <div style="font-size: 0.85em; color: var(--text-muted); margin-bottom: 5px;">
                             <strong><?= date('d.m.Y H:i', strtotime($h['created_at'])) ?></strong> | Změnil: <span style="color: var(--text-main);"><?= htmlspecialchars($h['first_name'] . ' ' . $h['last_name']) ?></span>
                         </div>
-                        <div style="font-weight: bold; margin-bottom: 8px; color: var(--primary);">
+                        <div style="font-weight: bold; margin-bottom: 8px; color: var(--heading);">
                             <?= htmlspecialchars($h['asset_name']) ?> <span style="color: var(--text-main); font-weight: normal;">(<?= htmlspecialchars($h['template_name']) ?>)</span>
                         </div>
                         <div style="margin-bottom: 8px;">

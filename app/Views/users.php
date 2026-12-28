@@ -11,7 +11,7 @@
     <h3 style="margin-top:0;"><span class="material-symbols-outlined" style="vertical-align: middle;">person_add</span> Přidat nového uživatele</h3>
     
     <?php if (isset($_GET['updated'])): ?>
-        <div style="padding: 12px; background: #d4edda; color: #155724; border-radius: 4px; border: 1px solid #c3e6cb; margin-bottom: 15px;">
+        <div class="light-box" style="padding: 12px; background: #d4edda; color: #155724; border-radius: 4px; border: 1px solid #c3e6cb; margin-bottom: 15px;">
             <span class="material-symbols-outlined" style="vertical-align: middle;">check_circle</span> 
             Údaje uživatele byly úspěšně aktualizovány.
         </div>
@@ -39,7 +39,8 @@
 
         <div style="flex: 1; min-width: 180px;">
             <label style="display: block; font-weight: bold; margin-bottom: 5px; color: var(--text-muted);">Heslo *</label>
-            <input type="password" name="password" required placeholder="Zvolte heslo" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; box-sizing: border-box; background: var(--card-bg); color: var(--text-main);">
+            <input type="password" name="password" required placeholder="Zvolte heslo" data-password-rules="<?= Auth::PASSWORD_MIN_LENGTH ?>" autocomplete="new-password" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; box-sizing: border-box; background: var(--card-bg); color: var(--text-main);">
+            <?php require APP_ROOT . '/app/Views/password_rules.php'; ?>
         </div>
 
         <div style="flex: 1; min-width: 200px;">
@@ -100,7 +101,7 @@
                 <tbody>
                     <?php foreach ($users as $u): ?>
                         <tr>
-                            <td style="font-weight: bold; color: var(--primary);"><?= htmlspecialchars($u['username'], ENT_QUOTES, 'UTF-8') ?><?php if ((int)$u['is_active'] !== 1): ?> <span class="badge" style="background: #7f8c8d; color: #fff;">Neaktivní</span><?php endif; ?></td>
+                            <td style="font-weight: bold; color: var(--heading);"><?= htmlspecialchars($u['username'], ENT_QUOTES, 'UTF-8') ?><?php if ((int)$u['is_active'] !== 1): ?> <span class="badge" style="background: #7f8c8d; color: #fff;">Neaktivní</span><?php endif; ?></td>
                             <td><?= htmlspecialchars($u['first_name'] . ' ' . $u['last_name'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td>
                                 <?php if (!empty($u['department_name'])): ?>

@@ -95,6 +95,19 @@ class FormController {
         exit;
     }
 
+    // Kopii smí vytvořit každý, kdo smí šablony zakládat, i ze šablony používané jinými úseky (originál se nemění)
+    public static function copy() {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $template = FormModel::getById((int)($_POST['id'] ?? 0));
+            if ($template && (int)$template['is_active'] === 1) {
+                header('Location: index.php?page=forms&copied=1&edit_id=' . FormModel::copy($template));
+                exit;
+            }
+        }
+        header('Location: index.php?page=forms');
+        exit;
+    }
+
     public static function delete() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id'])) {
             $id = (int)$_POST['id'];

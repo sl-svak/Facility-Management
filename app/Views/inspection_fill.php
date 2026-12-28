@@ -110,12 +110,15 @@ $lastInspectionMeta = $lastInspectionMeta ?? null;
                         $canBeNegative = $fieldType !== 'meter_reading' && !(isset($field['min']) && is_numeric($field['min']) && (float)$field['min'] >= 0);
                     ?>
                     <div style="display: flex; gap: 8px;">
-                        <input type="text" inputmode="decimal" autocomplete="off" data-decimal data-label="<?= htmlspecialchars($fieldName, ENT_QUOTES, 'UTF-8') ?>" name="data[<?= $nameAttr ?>]" <?= $requiredAttr ?> placeholder="Zadejte hodnotu<?= $unitStr ?>..." style="flex: 1; min-width: 0;">
+                        <input type="text" inputmode="decimal" autocomplete="off" data-decimal <?= $fieldType === 'meter_reading' && is_numeric($prevVal) ? 'data-last-reading="' . htmlspecialchars((string)$prevVal, ENT_QUOTES, 'UTF-8') . '" ' : '' ?>data-label="<?= htmlspecialchars($fieldName, ENT_QUOTES, 'UTF-8') ?>" name="data[<?= $nameAttr ?>]" <?= $requiredAttr ?> placeholder="Zadejte hodnotu<?= $unitStr ?>..." style="flex: 1; min-width: 0;">
                         <?php if ($canBeNegative): ?>
                             <button type="button" class="btn" data-action="toggleDecimalSign" title="Změnit znaménko (plus/minus)" aria-label="Změnit znaménko">±</button>
                         <?php endif; ?>
                     </div>
                     <?= $limitHelp ?>
+                    <?php if ($fieldType === 'meter_reading'): ?>
+                        <div class="reading-warning" style="display: none;"></div>
+                    <?php endif; ?>
                 <?php elseif ($fieldType === 'textarea'): ?>
                     <textarea name="data[<?= $nameAttr ?>]" <?= $requiredAttr ?> placeholder="Textová poznámka..." style="min-height: 100px; resize: vertical;"></textarea>
 
@@ -144,6 +147,22 @@ $lastInspectionMeta = $lastInspectionMeta ?? null;
                     </div>
                 <?php else: ?>
                     <input type="text" name="data[<?= $nameAttr ?>]" <?= $requiredAttr ?> placeholder="Zadejte text...">
+                <?php endif; ?>
+
+                <?php $defectValue = FormModel::defectValue($field); if ($defectValue !== null):
+                    $detailIdx = 'd' . (int)$index;
+                    $photoKey = FormModel::encodeFieldKey($fieldId . FormModel::PHOTO_SUFFIX);
+                ?>
+                    <div class="defect-details" data-defect-value="<?= $defectValue ?>" data-label="<?= htmlspecialchars($fieldName, ENT_QUOTES, 'UTF-8') ?>" style="display: none;">
+                        <strong>Popište závadu, nebo přidejte fotografii *</strong>
+                        <textarea name="data[<?= htmlspecialchars(FormModel::encodeFieldKey($fieldId . FormModel::NOTE_SUFFIX), ENT_QUOTES, 'UTF-8') ?>]" maxlength="2000" placeholder="Co je v nepořádku..."></textarea>
+                        <div id="preview_<?= $detailIdx ?>" class="defect-photos"></div>
+                        <div style="display: flex; gap: 10px;">
+                            <button type="button" class="btn btn-warning" style="flex: 1;" data-action="addPhotoInput" data-args="<?= htmlspecialchars(json_encode([$detailIdx, $photoKey, 'camera']), ENT_QUOTES, 'UTF-8') ?>"><span class="material-symbols-outlined" style="vertical-align: middle;">photo_camera</span> Vyfotit</button>
+                            <button type="button" class="btn btn-info" style="flex: 1;" data-action="addPhotoInput" data-args="<?= htmlspecialchars(json_encode([$detailIdx, $photoKey, 'gallery']), ENT_QUOTES, 'UTF-8') ?>"><span class="material-symbols-outlined" style="vertical-align: middle;">photo_library</span> Z galerie</button>
+                        </div>
+                        <div id="loading_<?= $detailIdx ?>" style="display: none; color: var(--warning); font-size: 0.85em;">Zpracovávám (HEIC)...</div>
+                    </div>
                 <?php endif; ?>
             </div>
         <?php endforeach; ?>

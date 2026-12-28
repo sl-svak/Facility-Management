@@ -4,6 +4,7 @@ if (!defined('APP_ROOT')) exit;
 $pdo = Database::getConnection();
 $stmt = $pdo->query("SELECT id, schema_json FROM form_templates");
 $allSchemas = [];
+$allDefects = []; // šablona => [pole => odpověď znamenající závadu]
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $arr = json_decode($row['schema_json'], true) ?? [];
     $map = [];
@@ -12,6 +13,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         $map[$fId] = $f['label'] ?? $fId;
     }
     $allSchemas[$row['id']] = $map;
+    $allDefects[$row['id']] = FormModel::defectMap($arr);
 }
 ?>
 
@@ -95,11 +97,12 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
                             <td style="font-size: 0.9em; background: var(--background); padding-top: 15px;">
                                 <?php 
                                     $data = json_decode($insp['data_json'], true);
-                                    $currentMap = $allSchemas[$insp['form_template_id']] ?? []; 
+                                    $currentMap = $allSchemas[$insp['form_template_id']] ?? [];
+                                    $defectMap = $allDefects[$insp['form_template_id']] ?? [];
 
                                     if (is_array($data)) {
                                         foreach($data as $key => $val) {
-                                            $displayLabel = $currentMap[$key] ?? $key; 
+                                            $displayLabel = FormModel::dataLabel($key, $currentMap);
                                             
                                             // Detekce Base64, starých cest a nových názvů souborů z ImageProcessor
                                             $isBase64 = is_string($val) && strpos($val, 'data:image/') === 0;
@@ -132,7 +135,10 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
                                             }
                                             else {
                                                 if (is_array($val)) { $val = json_encode($val, JSON_UNESCAPED_UNICODE); }
-                                                $color = ($val === 'KO' || $val === 'Ne') ? 'var(--danger)' : (($val === 'OK' || $val === 'Ano') ? 'var(--success)' : 'var(--text-main)');
+                                                // Ano/Ne se barví jen tam, kde šablona určuje, která odpověď je závada
+                                                $isDefect = $val === 'KO' || (isset($defectMap[$key]) && $val === $defectMap[$key]);
+                                                $isGood = $val === 'OK' || (isset($defectMap[$key]) && ($val === 'Ano' || $val === 'Ne'));
+                                                $color = $isDefect ? 'var(--danger)' : ($isGood ? 'var(--success)' : 'var(--text-main)');
                                                 if ($val === 'Odstaveno') $color = '#7f8c8d'; 
                                                 
                                                 echo "<div style='margin-bottom: 3px;'><strong>" . htmlspecialchars($displayLabel) . ":</strong> <span style='color: {$color}; font-weight: bold;'>" . htmlspecialchars((string)$val) . "</span></div>";

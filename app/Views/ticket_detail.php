@@ -49,6 +49,7 @@
                         // --- MAPOVÁNÍ KÓDŮ NA HEZKÉ NÁZVY ---
                         $schema = json_decode($ticket['schema_json'] ?? '[]', true);
                         $labelMap = [];
+                        $defectMap = FormModel::defectMap($schema);
                         if (is_array($schema)) {
                             foreach ($schema as $field) {
                                 $fId = $field['id'] ?? $field['label'];
@@ -60,7 +61,7 @@
                         if (is_array($data)) {
                             foreach($data as $key => $val) {
                                 // Překlad klíče přes mapu, pokud neexistuje, použije se původní klíč
-                                $displayLabel = $labelMap[$key] ?? $key;
+                                $displayLabel = FormModel::dataLabel($key, $labelMap);
                                 $safeKey = htmlspecialchars($displayLabel, ENT_QUOTES, 'UTF-8');
                                 
                                 // Detekce Base64, starých cest a nových názvů souborů z ImageProcessor
@@ -94,7 +95,7 @@
                                 }
                                 else {
                                     if (is_array($val)) $val = json_encode($val, JSON_UNESCAPED_UNICODE);
-                                    $color = ($val === 'KO') ? 'var(--danger)' : 'var(--text-main)';
+                                    $color = ($val === 'KO' || (isset($defectMap[$key]) && $val === $defectMap[$key])) ? 'var(--danger)' : 'var(--text-main)';
                                     echo "<div style='margin-bottom: 3px;'><strong>{$safeKey}:</strong> <span style='color: {$color};'>" . htmlspecialchars((string)$val, ENT_QUOTES, 'UTF-8') . "</span></div>";
                                 }
                             }

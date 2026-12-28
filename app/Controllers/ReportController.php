@@ -220,6 +220,7 @@ class ReportController {
                 $schema = json_decode($row['schema_json'] ?? '[]', true);
                 $labelMap = [];
                 $typeMap = [];
+                $defectMap = FormModel::defectMap($schema);
                 if (is_array($schema)) {
                     foreach ($schema as $field) {
                         if (!is_array($field)) {
@@ -272,13 +273,22 @@ class ReportController {
                         $entriesToRender[] = [
                             'label' => $displayLabel,
                             'value' => $val,
+                            'defect' => isset($defectMap[$fid]) && $val === $defectMap[$fid],
                         ];
+
+                        // Popis a fotografie závady patří ke své položce i ve výstupní šabloně
+                        foreach ([FormModel::NOTE_SUFFIX => true, FormModel::PHOTO_SUFFIX => $showPhotos] as $suffix => $visible) {
+                            if ($visible && !empty($data[$fid . $suffix])) {
+                                $entriesToRender[] = ['label' => FormModel::dataLabel($fid . $suffix, [$fid => $displayLabel]), 'value' => $data[$fid . $suffix]];
+                            }
+                        }
                     }
                 } else {
                     foreach ($data as $k => $v) {
                         $entriesToRender[] = [
-                            'label' => (string)($labelMap[$k] ?? $k),
+                            'label' => FormModel::dataLabel($k, $labelMap),
                             'value' => $v,
+                            'defect' => isset($defectMap[$k]) && $v === $defectMap[$k],
                         ];
                     }
                 }
@@ -299,6 +309,8 @@ class ReportController {
                         $html .= '<span class="st-ok">OK (V pořádku)</span>';
                     } elseif ($v === 'KO' || $v === 'ko') {
                         $html .= '<span class="st-ko">KO (Závada)</span>';
+                    } elseif (!empty($entry['defect'])) {
+                        $html .= '<span class="st-ko">' . htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8') . ' (Závada)</span>';
                     } elseif (is_array($v)) {
                         $html .= nl2br(htmlspecialchars(json_encode($v, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8'));
                     } else {

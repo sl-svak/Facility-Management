@@ -155,6 +155,27 @@ class InspectionController {
             if (is_array($decodedLast)) {
                 $lastValues = $decodedLast;
             }
+
+            // U měřidel se porovnává s posledním skutečným odečtem (poslední kontrola mohla být odstávka bez hodnot)
+            $meters = [];
+            foreach (json_decode((string)$template['schema_json'], true) ?: [] as $f) {
+                if (is_array($f) && ($f['type'] ?? '') === 'meter_reading') {
+                    $meters[(string)($f['id'] ?? ($f['label'] ?? ''))] = true;
+                }
+            }
+            if ($meters) {
+                $stmtMeters = $pdo->prepare("SELECT data_json FROM inspections WHERE asset_id = ? AND form_template_id = ? ORDER BY created_at DESC, id DESC LIMIT 50");
+                $stmtMeters->execute([$asset_id, $form_id]);
+                while ($meters && ($json = $stmtMeters->fetchColumn()) !== false) {
+                    $older = json_decode((string)$json, true);
+                    foreach (array_keys($meters) as $mId) {
+                        if (is_array($older) && is_numeric($older[$mId] ?? null)) {
+                            $lastValues[$mId] = $older[$mId];
+                            unset($meters[$mId]);
+                        }
+                    }
+                }
+            }
         }
 
         renderView('inspection_fill', [
@@ -220,10 +241,20 @@ class InspectionController {
                     $allowedFields[$fId] = (string)($f['type'] ?? 'text');
                 }
             }
+            $defectMap = FormModel::defectMap($schema); // id pole => odpověď, která znamená závadu
+            foreach (array_keys($defectMap) as $fId) {
+                $allowedFields[$fId . FormModel::NOTE_SUFFIX] = 'defect_note';
+                $allowedFields[$fId . FormModel::PHOTO_SUFFIX] = 'photo';
+            }
 
             $formData = FormModel::decodeFieldKeys($_POST['data'] ?? []);
             $formData = array_intersect_key($formData, $allowedFields);
             foreach ($formData as $key => $val) {
+                // Fotografie se přijímají jen jako data v photos_base64, ne jako cesta k souboru
+                if ($allowedFields[$key] === 'photo') {
+                    unset($formData[$key]);
+                    continue;
+                }
                 if (is_string($val) && in_array($allowedFields[$key], ['number', 'numeric_limit', 'meter_reading'], true)) {
                     $formData[$key] = FormModel::normalizeNumber($val);
                 }
@@ -234,7 +265,7 @@ class InspectionController {
                 @ini_set('memory_limit', '256M');
                 @ini_set('max_execution_time', '60');
 
-                if (count($_POST['photos_base64']) > 15) {
+                if (count($_POST['photos_base64']) > 40) {
                     http_response_code(400);
                     die("Bezpečnostní chyba: Překročen limit počtu fotografických sekcí.");
                 }
@@ -325,6 +356,34 @@ class InspectionController {
                 }
             }
 
+            // Závada u OK/KO a Ano/Ne musí mít poznámku nebo fotografii. Podrobnosti se ukládají hned za svou položku.
+            $ordered = [];
+            $defectNotes = [];
+            foreach ($formData as $key => $val) {
+                if (FormModel::isDetailKey($key) && !isset($labelMap[$key])) {
+                    continue;
+                }
+                $ordered[$key] = $val;
+                if (!isset($defectMap[$key]) || $val !== $defectMap[$key]) {
+                    continue;
+                }
+                $note = $formData[$key . FormModel::NOTE_SUFFIX] ?? '';
+                $note = is_string($note) ? trim($note) : '';
+                $photos = $formData[$key . FormModel::PHOTO_SUFFIX] ?? [];
+                if ($note === '' && empty($photos) && !$isStoppedSubmit) {
+                    http_response_code(400);
+                    die('U závady v poli [' . htmlspecialchars((string)$labelMap[$key], ENT_QUOTES, 'UTF-8') . '] chybí poznámka nebo fotografie.');
+                }
+                if ($note !== '') {
+                    $ordered[$key . FormModel::NOTE_SUFFIX] = mb_substr($note, 0, 2000);
+                    $defectNotes[$key] = ' (' . mb_substr(preg_replace('/\s+/u', ' ', $note), 0, 80) . ')';
+                }
+                if (!empty($photos)) {
+                    $ordered[$key . FormModel::PHOTO_SUFFIX] = $photos;
+                }
+            }
+            $formData = $ordered;
+
             foreach ($signatureFields as $sigField) {
                 if (!empty($formData[$sigField]) && strpos((string)$formData[$sigField], 'data:image/') === 0) {
                     $savedSig = ImageProcessor::processBase64($formData[$sigField], $uploadDir, true);
@@ -337,6 +396,9 @@ class InspectionController {
             }
 
             foreach ($formData as $key => $val) {
+                if (FormModel::isDetailKey($key) && !isset($labelMap[$key])) {
+                    continue; // text poznámky se nevyhodnocuje jako stav
+                }
                 if ($val === 'Odstaveno') {
                     $setToStopped = true;
                 } elseif ($val === 'V provozu') {
@@ -352,7 +414,10 @@ class InspectionController {
                 } elseif ($val === 'KO' || $val === 'ko') {
                     $hasDefect = true;
                     $displayLabel = $labelMap[$key] ?? $key;
-                    $defectNote .= "Položka [{$displayLabel}]: stav KO. ";
+                    $defectNote .= "Položka [{$displayLabel}]: stav KO" . ($defectNotes[$key] ?? '') . ". ";
+                } elseif (isset($defectMap[$key]) && $val === $defectMap[$key]) {
+                    $hasDefect = true;
+                    $defectNote .= "Položka [{$labelMap[$key]}]: odpověď {$val}" . ($defectNotes[$key] ?? '') . ". ";
                 }
             }
 
@@ -435,7 +500,7 @@ class InspectionController {
             $data = json_decode((string)$insp['data_json'], true);
             if (is_array($data)) {
                 foreach ($data as $key => $value) {
-                    if (is_numeric($value)) {
+                    if (is_numeric($value) && !FormModel::isDetailKey($key)) {
                         if ($value > 1000000000) {
                             continue;
                         }

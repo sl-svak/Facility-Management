@@ -151,6 +151,10 @@ document.addEventListener('DOMContentLoaded', function() {
     const inspectionForm = document.getElementById('inspectionForm');
     if (inspectionForm) {
         restoreFormData();
+        updateDefectDetails();
+        updateReadingWarnings();
+        inspectionForm.addEventListener('change', updateDefectDetails);
+        inspectionForm.addEventListener('input', updateReadingWarnings);
         inspectionForm.addEventListener('input', saveFormData);
         inspectionForm.addEventListener('change', saveFormData);
 
@@ -486,8 +490,59 @@ async function addPhotoInput(index, fieldId, source) {
     fileInput.click(); 
 }
 
+// ==========================================
+// FUNKCE: POPIS ZÁVADY A ODEČTY MĚŘIDEL
+// ==========================================
+// Popis závady se ukáže jen u položky, kde zvolená odpověď znamená závadu
+function updateDefectDetails() {
+    document.querySelectorAll('#inspectionForm .defect-details').forEach(box => {
+        const checked = box.parentElement.querySelector('input[type="radio"]:checked');
+        box.style.display = checked && checked.value === box.dataset.defectValue ? 'block' : 'none';
+    });
+}
+
+function validateDefectDetails() {
+    const boxes = document.querySelectorAll('#inspectionForm .defect-details');
+    for (let i = 0; i < boxes.length; i++) {
+        if (boxes[i].offsetParent === null) continue; // bez závady nebo odstavené zařízení
+        const note = boxes[i].querySelector('textarea');
+        if (note.value.trim() !== '' || boxes[i].querySelector('.defect-photos input[type="hidden"]')) continue;
+        alert('Závada „' + boxes[i].dataset.label + '“: popište ji, nebo přidejte fotografii.');
+        note.focus();
+        return false;
+    }
+    return true;
+}
+
+function lowerReading(input) {
+    if (input.value === '' || input.offsetParent === null) return false;
+    return parseFloat(input.value.replace(',', '.')) < parseFloat(input.dataset.lastReading);
+}
+
+function updateReadingWarnings() {
+    document.querySelectorAll('#inspectionForm input[data-last-reading]').forEach(input => {
+        const box = input.closest('.form-field-block').querySelector('.reading-warning');
+        const lower = lowerReading(input);
+        box.style.display = lower ? 'block' : 'none';
+        box.textContent = lower ? 'Hodnota je nižší než minulý odečet (' + input.dataset.lastReading.replace('.', ',') + '). Zkontrolujte ji.' : '';
+    });
+}
+
+function confirmReadings() {
+    const inputs = document.querySelectorAll('#inspectionForm input[data-last-reading]');
+    for (let i = 0; i < inputs.length; i++) {
+        if (!lowerReading(inputs[i])) continue;
+        if (!confirm('Odečet „' + inputs[i].dataset.label + '“ (' + inputs[i].value + ') je nižší než minule (' + inputs[i].dataset.lastReading.replace('.', ',')
+            + ').\n\nJe hodnota správná, např. po výměně nebo vynulování měřidla?')) {
+            inputs[i].focus();
+            return false;
+        }
+    }
+    return true;
+}
+
 function validateInspectionForm() {
-    if (!validateDecimals()) return false;
+    if (!validateDecimals() || !validateDefectDetails()) return false;
 
     const sigInputs = document.querySelectorAll('input[id^="sigInput_"]');
     for (let i = 0; i < sigInputs.length; i++) {
@@ -513,6 +568,8 @@ function validateInspectionForm() {
         }
     }
     
+    if (!confirmReadings()) return false;
+
     // Koncept se smaže až po potvrzeném uložení (clearSavedDraft). Kdyby server odeslání odmítl,
     // např. po vypršení přihlášení, rozepsaná data zůstanou v zařízení.
     const key = getAutoSaveKey();

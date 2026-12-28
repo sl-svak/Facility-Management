@@ -2,6 +2,50 @@
 
 class FormModel {
 
+    // Podrobnosti k závadě se ukládají do dat kontroly pod klíčem "<id pole><přípona>"
+    const NOTE_SUFFIX = '#poznamka';
+    const PHOTO_SUFFIX = '#foto';
+
+    /** Hodnota, která u daného pole znamená závadu ('KO', 'Ano', 'Ne'), nebo null, když pole závadu nehlásí. */
+    public static function defectValue($field) {
+        $type = is_array($field) ? (string)($field['type'] ?? '') : '';
+        if ($type === 'radio_ok_ko' || $type === 'status_ok_ko') return 'KO';
+        if ($type === 'radio_yes_no' && in_array($field['defect_value'] ?? '', ['Ano', 'Ne'], true)) return $field['defect_value'];
+        return null;
+    }
+
+    /** Mapa [id pole => hodnota znamenající závadu] pro celé schéma. */
+    public static function defectMap($schema) {
+        $map = [];
+        foreach (is_array($schema) ? $schema : [] as $index => $field) {
+            $value = self::defectValue($field);
+            if ($value !== null) $map[(string)($field['id'] ?? ($field['label'] ?? ('Položka #' . ((int)$index + 1))))] = $value;
+        }
+        return $map;
+    }
+
+    public static function isDetailKey($key) {
+        return self::detailParent($key) !== null;
+    }
+
+    // ID pole, ke kterému podrobnost patří, nebo null u běžného pole
+    private static function detailParent($key) {
+        foreach ([self::NOTE_SUFFIX, self::PHOTO_SUFFIX] as $suffix) {
+            if (strlen((string)$key) > strlen($suffix) && substr((string)$key, -strlen($suffix)) === $suffix) {
+                return substr((string)$key, 0, -strlen($suffix));
+            }
+        }
+        return null;
+    }
+
+    /** Zobrazovaný název položky z dat kontroly, včetně poznámky a fotografií k závadě. */
+    public static function dataLabel($key, array $labelMap) {
+        $parent = self::detailParent($key);
+        if ($parent === null || isset($labelMap[$key])) return (string)($labelMap[$key] ?? $key);
+        $what = substr((string)$key, -strlen(self::NOTE_SUFFIX)) === self::NOTE_SUFFIX ? 'poznámka k závadě' : 'fotografie závady';
+        return ($labelMap[$parent] ?? $parent) . ' – ' . $what;
+    }
+
     /** Sjednotí zápis čísla: odstraní mezery (i pevné) a desetinnou čárku převede na tečku. Nečíselný text jen očistí. */
     public static function normalizeNumber($value) {
         $clean = preg_replace('/\s+/u', '', (string)$value);
@@ -63,6 +107,13 @@ class FormModel {
         $pdo = Database::getConnection();
         $stmt = $pdo->prepare("UPDATE form_templates SET title = ?, schema_json = ?, estimated_minutes = ? WHERE id = ? AND is_active = 1");
         return $stmt->execute([$title, $schemaJson, (int)$estimatedMinutes, (int)$id]);
+    }
+
+    /** Vytvoří kopii šablony (bez plánů údržby) a vrátí její ID. */
+    public static function copy(array $template) {
+        $suffix = ' (kopie)';
+        self::create(mb_substr($template['title'], 0, 255 - mb_strlen($suffix)) . $suffix, $template['schema_json'], $template['estimated_minutes']);
+        return (int)Database::getConnection()->lastInsertId();
     }
 
     /**

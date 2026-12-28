@@ -81,6 +81,14 @@
         renderPreview();
     }
 
+    // U Ano/Ne určuje, která odpověď znamená závadu (this = roletka v náhledu)
+    function setDefectValue(value) {
+        const field = schema[parseInt(this.dataset.index, 10)];
+        if (!field) return;
+        field.defect_value = value === 'Ano' || value === 'Ne' ? value : '';
+        renderPreview();
+    }
+
     function removeField(index) { schema.splice(index, 1); renderPreview(); }
 
     function moveField(index, direction) {
@@ -122,6 +130,12 @@
                 extraInfo = ` <span style="color: var(--info); font-size:0.85em;">[Odečet: ${esc(field.unit)}]</span>`;
             }
 
+            if (field.type === 'radio_yes_no') {
+                const options = [['', 'žádnou odpověď'], ['Ano', 'odpověď Ano'], ['Ne', 'odpověď Ne']].map(o =>
+                    `<option value="${o[0]}"${(field.defect_value || '') === o[0] ? ' selected' : ''}>${o[1]}</option>`).join('');
+                extraInfo = `<label style="display: block; margin-top: 6px; font-size: 0.85em; color: var(--text-muted);">Závadu hlásit pro: <select data-change="setDefectValue" data-index="${index}" style="padding: 4px;">${options}</select></label>`;
+            }
+
             let requiredStar = field.required ? '<span style="color: var(--danger); font-weight: bold; margin-left: 4px;">*</span>' : '';
 
             let safeLabel = esc(field.label);
@@ -152,5 +166,5 @@
     }
 
     window.CMMS_ACTIONS = window.CMMS_ACTIONS || {};
-    Object.assign(window.CMMS_ACTIONS, { addField: addField, editField: editField, removeField: removeField, moveField: moveField, validateForm: validateForm });
+    Object.assign(window.CMMS_ACTIONS, { addField: addField, editField: editField, setDefectValue: setDefectValue, removeField: removeField, moveField: moveField, validateForm: validateForm });
 })();

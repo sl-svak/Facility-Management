@@ -493,3 +493,10 @@ body.app-font-condensed:not(.font-large), body.app-font-system:not(.font-large) 
 
 /* Světlé barevné rámečky (upozornění, potvrzení) zůstávají světlé i v tmavém motivu, text v nich musí být tmavý */
 .light-box { --heading: #2c3e50; --text-main: #333333; --text-muted: #555555; --card-bg: #ffffff; --background: #f4f7f6; --border-color: #dddddd; color: #333333; }
+
+/* Popis závady u položky kontroly a upozornění na nižší odečet měřidla */
+.defect-details { margin-top: 12px; padding: 12px; border: 2px solid var(--danger); border-radius: 6px; background: var(--card-bg); color: var(--text-main); }
+.defect-details textarea { min-height: 70px; margin: 8px 0; resize: vertical; }
+.defect-photos { display: flex; gap: 10px; flex-wrap: wrap; }
+.defect-photos:not(:empty) { margin-bottom: 10px; }
+.reading-warning { margin-top: 6px; color: var(--danger); font-weight: bold; font-size: 0.9em; }

@@ -15,6 +15,11 @@ $formSchema = $isEdit ? $editTemplate['schema_json'] : '[]';
         <?php endif; ?>
     </div>
 <?php endif; ?>
+<?php if (!empty($_GET['copied']) && $isEdit): ?>
+    <div class="card" style="border-left: 4px solid var(--success); margin-bottom: 20px;">
+        Kopie šablony je vytvořena a otevřena k úpravě. Upravte název a pole a uložte změny. Plány údržby se nekopírují.
+    </div>
+<?php endif; ?>
 <?php if (($_GET['error'] ?? '') === 'in_use_other'): ?>
     <div class="card" style="border-left: 4px solid var(--danger); margin-bottom: 20px; color: var(--danger);">
         Šablonu nelze smazat, protože je použita v plánech údržby zařízení z jiných úseků. Smazat ji může jen administrátor.
@@ -140,6 +145,11 @@ $formSchema = $isEdit ? $editTemplate['schema_json'] : '[]';
                             <?php else: ?>
                                 <a href="index.php?page=forms&edit_id=<?= (int)$tpl['id'] ?>" style="color: var(--info); text-decoration: none;" title="Upravit šablonu"><span class="material-symbols-outlined">edit</span></a>
                             <?php endif; ?>
+                            <form method="POST" action="index.php?page=form_copy" style="display: inline; margin: 0;">
+                                <?= Security::csrfField() ?>
+                                <input type="hidden" name="id" value="<?= (int)$tpl['id'] ?>">
+                                <button type="submit" style="background: none; border: none; padding: 0; cursor: pointer; font: inherit; color: var(--info);" title="Vytvořit kopii šablony" aria-label="Vytvořit kopii šablony"><span class="material-symbols-outlined">content_copy</span></button>
+                            </form>
                             <form method="POST" action="index.php?page=form_delete" style="display: inline; margin: 0;">
                                     <?= Security::csrfField() ?>
                                     <input type="hidden" name="id" value="<?= $tpl['id'] ?>">

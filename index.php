@@ -257,6 +257,7 @@ switch ($page) {
 
     case 'forms':                       Auth::requireRole(['admin', 'manager']); FormController::index(); break;
     case 'form_create':                 Auth::requireRole(['admin', 'manager']); FormController::create(); break;
+    case 'form_copy':                   Auth::requireRole(['admin', 'manager']); FormController::copy(); break;
     case 'form_delete':                 Auth::requireRole(['admin', 'manager']); FormController::delete(); break;
 
     case 'plans':                       Auth::requireRole(['admin', 'manager']); PlanController::index(); break;

@@ -1,5 +1,5 @@
 // Zvyšte verzi při změně tohoto souboru nebo předkešovaných souborů.
-const CACHE_NAME = 'cmms-v12';
+const CACHE_NAME = 'cmms-v13';
 const PRECACHE = [
     'assets/css/style.css',
     'assets/js/app.js',

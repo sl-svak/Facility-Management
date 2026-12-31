@@ -528,3 +528,21 @@ body.app-font-condensed:not(.font-large), body.app-font-system:not(.font-large) 
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 label:focus-within > .visually-hidden { outline: none; }
 label.btn:focus-within { outline: 2px solid var(--info); outline-offset: 2px; }
+
+/* Bezpečnostní deník */
+.sec-badge { display: inline-block; padding: 3px 10px; border-radius: 4px; color: #fff; background: #5d6d7e; font-weight: bold; font-size: 0.85em; white-space: nowrap; }
+.sec-badge.sec-ok { background: #1e7e45; }
+.sec-badge.sec-suspicious { background: #a85b00; }
+.sec-badge.sec-attack { background: #c0392b; }
+.sec-badge.sec-breach { background: #7b1fa2; }
+.sec-summary { padding: 14px; border-radius: 6px; color: #fff; font-weight: bold; background: #1e7e45; }
+.sec-summary.sec-suspicious { background: #a85b00; }
+.sec-summary.sec-attack { background: #c0392b; }
+.sec-summary.sec-breach { background: #7b1fa2; }
+.sec-incident { padding: 12px 15px; margin-bottom: 12px; border: 1px solid var(--border-color); border-left: 5px solid #5d6d7e; border-radius: 4px; color: var(--text-main); line-height: 1.6; overflow-wrap: anywhere; }
+.sec-incident.sec-suspicious { border-left-color: #d68910; }
+.sec-incident.sec-attack { border-left-color: #c0392b; }
+.sec-incident.sec-breach { border-left-color: #7b1fa2; }
+.sec-head { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 4px; }
+.sec-time, .sec-meta { color: var(--text-muted); font-size: 0.9em; }
+.sec-time { margin-left: auto; }

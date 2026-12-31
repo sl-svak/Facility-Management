@@ -88,6 +88,16 @@ try {
 // -----------------------------------------------------------------------------
 $page = $_GET['page'] ?? 'dashboard';
 
+// Podezřelé adresy se zapisují do bezpečnostního deníku; odmítnutí přístupu (403) přihlášenému
+// uživateli zapíše jedno společné místo na konci požadavku.
+SecurityLogModel::inspectRequest($page);
+$securityEvent = 'forbidden';
+register_shutdown_function(function () use ($page, &$securityEvent) {
+    if (http_response_code() === 403 && !empty($_SESSION['user_id'])) {
+        SecurityLogModel::record($securityEvent, $_SESSION['username'] ?? '', is_string($page) ? $page : '');
+    }
+});
+
 if ($page === 'logout') {
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && Security::verifyToken($_POST['csrf_token'] ?? '')) {
         Auth::logout();
@@ -109,8 +119,10 @@ if ($page === 'login') {
         $error = 'Přihlášení vypršelo z důvodu nečinnosti nebo uplynutí časového limitu. Přihlaste se prosím znovu.';
     }
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $username = $_POST['username'] ?? '';
-        $password = $_POST['password'] ?? '';
+        // Pole místo textu (username[]=...) posílá jen podvržený požadavek
+        $username = is_string($_POST['username'] ?? '') ? ($_POST['username'] ?? '') : '';
+        if (!mb_check_encoding($username, 'UTF-8')) $username = '';
+        $password = is_string($_POST['password'] ?? '') ? ($_POST['password'] ?? '') : '';
 
         $loginResult = Auth::login($username, $password);
 
@@ -178,12 +190,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $originPort = $origin !== '' ? parse_url($origin, PHP_URL_PORT) : null;
     $originAuthority = $originHost !== null && $originHost !== false ? $originHost . ($originPort ? ':' . $originPort : '') : '';
     if ($origin !== '' && strcasecmp($originAuthority, $host) !== 0) {
+        $securityEvent = 'cross_origin';
         http_response_code(403);
         die('Bezpečnostní chyba: Neplatný původ požadavku (Cross-Origin).');
     }
 
     $submittedToken = $_POST['csrf_token'] ?? '';
-    if (!Security::verifyToken($submittedToken)) {
+    if (!is_string($submittedToken) || !Security::verifyToken($submittedToken)) {
+        $securityEvent = 'csrf';
         http_response_code(403);
         die('
             <div style="font-family: sans-serif; text-align: center; margin-top: 50px; color: #e74c3c;">
@@ -290,9 +304,8 @@ switch ($page) {
 
     case 'security_logs':
         Auth::requireRole('admin');
-        $pdo = Database::getConnection();
-        $stmt = $pdo->query("SELECT * FROM login_logs ORDER BY attempt_time DESC LIMIT 200");
-        renderView('security_logs', ['pageTitle' => 'Bezpečnostní deník', 'logs' => $stmt->fetchAll()]);
+        renderView('security_logs', ['pageTitle' => 'Bezpečnostní deník', 'myIp' => Auth::getClientIp(),
+            'minLevel' => min(3, max(1, (int)($_GET['level'] ?? 1)))] + SecurityLogModel::getOverview());
         break;
 
     default:                            DashboardController::index(); break;

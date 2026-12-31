@@ -23,6 +23,7 @@ Lehká, rychlá a mobilní webová aplikace pro digitální řízení údržby, 
 
 *   **Přihlášení:** hesla minimálně 12 znaků (velká, malá písmena a číslice), omezení počtu neúspěšných pokusů (5 pro jméno z jedné IP a 30 pro celou IP za 15 minut), ochrana proti zjišťování existujících účtů a bezpečnostní deník přihlášení (záznamy se po 180 dnech mažou).
 *   **Relace:** automatické odhlášení po 2 hodinách nečinnosti a nejpozději po 12 hodinách od přihlášení. Odhlášení probíhá přes formulář s CSRF tokenem.
+*   **Bezpečnostní deník:** zaznamenává přihlášení, pokusy při zablokování, útočný kód v adresách a přístupy bez oprávnění. Sám vyhodnotí, zda šlo o překlep, podezřelé chování, nebo útok, a poradí, co s tím.
 *   **Oprávnění:** tři role (administrátor, manažer, technik) a oddělení dat podle úseků. Manažer a technik vidí a upravují jen zařízení, plány, šablony a soubory ze svých úseků. Smazat úsek, který má zařízení, nelze.
 *   **CSRF a mazání:** všechny změny dat a mazání probíhají přes POST s CSRF tokenem.
 *   **Content Security Policy:** skripty se spouštějí jen z vlastního serveru (bez `unsafe-inline`). Veškerá obsluha stránek je v souborech `assets/js/`.

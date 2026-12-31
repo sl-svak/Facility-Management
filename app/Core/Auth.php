@@ -23,7 +23,7 @@ class Auth {
      * adresy (tj. přes reverzní proxy hostingu), a použije se poslední záznam, který přidala proxy.
      * Přímý návštěvník si tak IP podvrhnout nemůže.
      */
-    private static function getClientIp() {
+    public static function getClientIp() {
         $remote = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
 
         $isPublic = filter_var($remote, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false;
@@ -66,6 +66,7 @@ class Auth {
         ");
         $stmtTargeted->execute([$ip, $logName, $ip, $logName]);
         if ((int)$stmtTargeted->fetchColumn() >= self::MAX_FAILED_PER_IP_USER) {
+            SecurityLogModel::record('login_blocked', $logName);
             return 'blocked';
         }
 
@@ -77,6 +78,7 @@ class Auth {
         ");
         $stmtGlobal->execute([$ip]);
         if ((int)$stmtGlobal->fetchColumn() >= self::MAX_FAILED_PER_IP) {
+            SecurityLogModel::record('login_blocked', $logName);
             return 'blocked';
         }
 

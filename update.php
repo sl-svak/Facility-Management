@@ -93,6 +93,8 @@ try {
     $tForm = $colType('form_templates', 'id');
 
     $statements = [
+        SecurityLogModel::TABLE_SQL,
+
         "CREATE TABLE IF NOT EXISTS audit_categories (
             id INT AUTO_INCREMENT PRIMARY KEY,
             name VARCHAR(150) NOT NULL,

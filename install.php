@@ -151,6 +151,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         INDEX idx_ip_time (ip_address, attempt_time)
                     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+                    CREATE TABLE IF NOT EXISTS security_events (
+                        id INT AUTO_INCREMENT PRIMARY KEY,
+                        first_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                        last_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                        ip_address VARCHAR(45) NOT NULL,
+                        event_type VARCHAR(30) NOT NULL,
+                        username VARCHAR(50) NOT NULL DEFAULT '',
+                        detail VARCHAR(200) NOT NULL DEFAULT '',
+                        hits INT NOT NULL DEFAULT 1,
+                        user_agent VARCHAR(255) NULL,
+                        INDEX idx_security_events_ip (ip_address, first_at),
+                        INDEX idx_security_events_last (last_at)
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
                     CREATE TABLE IF NOT EXISTS assets (
                         id INT AUTO_INCREMENT PRIMARY KEY,
                         name VARCHAR(255) NOT NULL,

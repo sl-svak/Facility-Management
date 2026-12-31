@@ -500,3 +500,12 @@ body.app-font-condensed:not(.font-large), body.app-font-system:not(.font-large) 
 .defect-photos { display: flex; gap: 10px; flex-wrap: wrap; }
 .defect-photos:not(:empty) { margin-bottom: 10px; }
 .reading-warning { margin-top: 6px; color: var(--danger); font-weight: bold; font-size: 0.9em; }
+
+/* Editor šablon: panel pro přidání a úpravu pole */
+.field-editor { margin-top: 15px; padding: 15px; border: 2px solid var(--info); border-radius: 6px; background: var(--card-bg); color: var(--text-main); }
+.field-editor label { display: block; margin-top: 12px; font-weight: bold; font-size: 0.9em; }
+.field-editor input[type="text"], .field-editor select { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; font: inherit; font-weight: normal; }
+.field-editor-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.field-editor-row label { flex: 1; min-width: 90px; }
+.field-editor-check input { transform: scale(1.2); margin-right: 6px; }
+.field-error { margin-top: 10px; color: var(--danger); font-weight: bold; }

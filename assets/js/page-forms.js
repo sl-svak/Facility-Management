@@ -19,77 +19,109 @@
 
     function generateId() { return 'f_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 5); }
 
-    // Načte číselný limit. Přijímá desetinnou čárku i tečku; prázdná hodnota = bez limitu (null),
-    // Storno = undefined (volající nic nemění).
-    function promptLimit(message, current) {
-        let value = current;
-        while (true) {
-            const input = prompt(message, value);
-            if (input === null) return undefined;
-            const normalized = input.replace(/\s/g, '').replace(',', '.');
-            if (normalized === '') return null;
-            if (/^[+-]?(\d+\.?\d*|\.\d+)$/.test(normalized)) return parseFloat(normalized);
-            alert('Zadejte platné číslo, např. 7,2.');
-            value = input;
-        }
+    // ---- Panel pro přidání a úpravu pole (nahrazuje řetězec vyskakovacích oken prohlížeče) ----
+    const TYPE_NAMES = {
+        asset_status: 'Provozní stav', photo: 'Fotografie', radio_ok_ko: 'Tlačítka OK/Závada', status_ok_ko: 'Tlačítka OK/Závada',
+        radio_yes_no: 'Tlačítka Ano/Ne', numeric_limit: 'Číselné měření', number: 'Číslo', meter_reading: 'Odečet měřidla',
+        textarea: 'Textová poznámka', signature: 'Podpisové pole', text: 'Text'
+    };
+    const DEFAULT_LABELS = { asset_status: 'Provozní stav zařízení', photo: 'Fotodokumentace' };
+    const el = id => document.getElementById(id);
+    let editorType = null;    // typ pole v otevřeném panelu, null = panel je zavřený
+    let editedField = null;   // upravované pole, null = zakládá se nové
+
+    function showError(id, text) {
+        el(id).textContent = text;
+        el(id).style.display = text ? 'block' : 'none';
     }
 
-    function addField(type) {
-        let promptMsg = "Zadejte název pole:";
-        let defaultLabel = (type === 'asset_status') ? "Provozní stav zařízení" : ((type === 'photo') ? "Fotodokumentace" : "");
+    function openEditor(type, field) {
+        editorType = type;
+        editedField = field;
+        const isStatus = type === 'asset_status';
+        const number = v => v === null || v === undefined ? '' : String(v).replace('.', ',');
 
-        let label = prompt(promptMsg, defaultLabel);
-        if (!label) return;
+        el('fe-title').textContent = (field ? 'Upravit pole: ' : 'Nové pole: ') + (TYPE_NAMES[type] || type);
+        el('fe-label').value = field ? field.label || '' : DEFAULT_LABELS[type] || '';
+        el('fe-required').checked = isStatus || (field ? !!field.required : type !== 'textarea' && type !== 'photo');
+        el('fe-required').disabled = isStatus;
+        el('fe-min').value = field ? number(field.min) : '';
+        el('fe-max').value = field ? number(field.max) : '';
+        el('fe-unit').value = field ? field.unit || '' : type === 'meter_reading' ? 'm3' : '';
+        el('fe-defect').value = field ? field.defect_value || '' : '';
+        document.querySelectorAll('#field-editor [data-types]').forEach(row => {
+            row.style.display = row.dataset.types.split(' ').includes(type) ? '' : 'none';
+        });
+        el('fe-save').textContent = field ? 'Potvrdit úpravu' : 'Přidat pole';
+        showError('fe-error', '');
+        showError('form-error', '');
+        el('field-editor').style.display = 'block';
+        el('field-editor').scrollIntoView({ block: 'nearest' });
+        el('fe-label').focus();
+    }
 
-        let isRequired = (type === 'asset_status') ? true : confirm("Má být toto pole POVINNÉ k vyplnění?\n\n[OK] = Ano\n[Zrušit] = Ne");
-        let min = null, max = null, unit = '';
+    function closeEditor() {
+        editorType = editedField = null;
+        el('field-editor').style.display = 'none';
+        showError('form-error', '');
+    }
 
-        if (type === 'numeric_limit') {
-            min = promptLimit("Zadejte MINIMÁLNÍ povolenou hodnotu (prázdné = bez limitu):", "");
-            if (min === undefined) return;
-            max = promptLimit("Zadejte MAXIMÁLNÍ povolenou hodnotu (prázdné = bez limitu):", "");
-            if (max === undefined) return;
-            unit = prompt("Zadejte jednotku (např. mg/l, °C, bar):", "");
-        } else if (type === 'meter_reading') {
-            unit = prompt("Zadejte jednotku měřidla:", "m3");
+    function addField(type) { openEditor(type, null); }
+    function editField(index) { if (schema[index]) openEditor(schema[index].type, schema[index]); }
+
+    // Číselný limit: desetinná čárka i tečka, prázdné = bez limitu (null), nesmysl = undefined
+    function readLimit(id) {
+        const value = el(id).value.replace(/\s/g, '').replace(',', '.');
+        if (value === '') return null;
+        return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(value) ? parseFloat(value) : undefined;
+    }
+
+    function saveField() {
+        if (!editorType) return;
+        const fail = (id, text) => { showError('fe-error', text); el(id).focus(); };
+        const label = el('fe-label').value.trim();
+        if (label === '') return fail('fe-label', 'Zadejte název pole.');
+
+        const values = { label: label, required: el('fe-required').checked };
+        if (editorType === 'numeric_limit') {
+            values.min = readLimit('fe-min');
+            values.max = readLimit('fe-max');
+            if (values.min === undefined) return fail('fe-min', 'Minimum musí být číslo, např. 7,2, nebo prázdné.');
+            if (values.max === undefined) return fail('fe-max', 'Maximum musí být číslo, např. 7,2, nebo prázdné.');
+            if (values.min !== null && values.max !== null && values.min > values.max) return fail('fe-min', 'Minimum nesmí být větší než maximum.');
         }
+        if (editorType === 'numeric_limit' || editorType === 'meter_reading') values.unit = el('fe-unit').value.trim();
+        if (editorType === 'radio_yes_no') values.defect_value = el('fe-defect').value;
 
-        schema.push({ id: generateId(), type: type, label: label, required: isRequired, min: min, max: max, unit: unit });
+        if (editedField) {
+            Object.assign(editedField, values);
+        } else {
+            schema.push(Object.assign({ id: generateId(), type: editorType, min: null, max: null, unit: '' }, values));
+        }
+        closeEditor();
         renderPreview();
     }
 
-    function editField(index) {
-        let field = schema[index];
-        let label = prompt("Upravte název pole:", field.label);
-        if (label === null) return; 
-        field.label = label; 
-
-        if (field.type !== 'asset_status') { 
-            field.required = confirm("Má být toto pole POVINNÉ k vyplnění?\n\nAktuální stav: " + (field.required ? "Ano" : "Ne"));
-        }
-
-        if (field.type === 'numeric_limit') {
-            const min = promptLimit("Upravte MINIMÁLNÍ povolenou hodnotu (prázdné = bez limitu):", field.min != null ? String(field.min).replace('.', ',') : "");
-            if (min !== undefined) field.min = min;
-            const max = promptLimit("Upravte MAXIMÁLNÍ povolenou hodnotu (prázdné = bez limitu):", field.max != null ? String(field.max).replace('.', ',') : "");
-            if (max !== undefined) field.max = max;
-            const unit = prompt("Upravte jednotku:", field.unit || "");
-            if (unit !== null) field.unit = unit;
-        } else if (field.type === 'meter_reading') {
-            field.unit = prompt("Upravte jednotku měřidla:", field.unit || "");
-        }
-        renderPreview();
-    }
+    // Enter v panelu potvrdí pole, neodešle celou šablonu; Esc panel zavře
+    el('field-editor').addEventListener('keydown', e => {
+        if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); saveField(); }
+        if (e.key === 'Escape') closeEditor();
+    });
 
     // U Ano/Ne určuje, která odpověď znamená závadu (this = roletka v náhledu)
     function setDefectValue(value) {
         const field = schema[parseInt(this.dataset.index, 10)];
         if (!field) return;
         field.defect_value = value === 'Ano' || value === 'Ne' ? value : '';
+        if (field === editedField) el('fe-defect').value = field.defect_value;
         renderPreview();
     }
 
-    function removeField(index) { schema.splice(index, 1); renderPreview(); }
+    function removeField(index) {
+        if (schema[index] === editedField) closeEditor();
+        schema.splice(index, 1);
+        renderPreview();
+    }
 
     function moveField(index, direction) {
         if (direction === 'up' && index > 0) {
@@ -161,10 +193,11 @@
     }
 
     function validateForm() {
-        if (schema.length === 0) { alert('Formulář musí obsahovat alespoň jedno pole!'); return false; }
-        return true;
+        const error = editorType ? 'Nejdřív potvrďte, nebo zrušte rozepsané pole.' : schema.length === 0 ? 'Formulář musí obsahovat alespoň jedno pole.' : '';
+        showError('form-error', error);
+        return error === '';
     }
 
     window.CMMS_ACTIONS = window.CMMS_ACTIONS || {};
-    Object.assign(window.CMMS_ACTIONS, { addField: addField, editField: editField, setDefectValue: setDefectValue, removeField: removeField, moveField: moveField, validateForm: validateForm });
+    Object.assign(window.CMMS_ACTIONS, { addField: addField, editField: editField, saveField: saveField, closeEditor: closeEditor, setDefectValue: setDefectValue, removeField: removeField, moveField: moveField, validateForm: validateForm });
 })();

@@ -72,7 +72,7 @@ $formSchema = $isEdit ? $editTemplate['schema_json'] : '[]';
                     <span class="material-symbols-outlined" style="vertical-align: middle; font-size: 1.1em;">photo_camera</span> Fotografie
                 </button>
 
-                <button type="button" class="btn btn-success" data-action="addField" data-args='["radio_ok_ko"]'>+ Tlačítka OK/KO</button>
+                <button type="button" class="btn btn-success" data-action="addField" data-args='["radio_ok_ko"]'>+ Tlačítka OK/Závada</button>
                 <button type="button" class="btn btn-info" data-action="addField" data-args='["radio_yes_no"]'>+ Tlačítka Ano/Ne</button>
                 <button type="button" class="btn btn-warning" data-action="addField" data-args='["numeric_limit"]'>+ Číselné měření</button>
                 <button type="button" class="btn btn-danger" data-action="addField" data-args='["meter_reading"]'>+ Odečet měřidla</button>
@@ -80,7 +80,32 @@ $formSchema = $isEdit ? $editTemplate['schema_json'] : '[]';
                 <button type="button" class="btn" style="background: #8e44ad; color: #fff;" data-action="addField" data-args='["signature"]'>+ Podpisové pole</button>
             </div>
 
+            <!-- Panel pro přidání a úpravu pole; vstupy nemají name, do šablony je přenáší page-forms.js -->
+            <div id="field-editor" class="field-editor" style="display: none;">
+                <strong id="fe-title"></strong>
+                <label>Název pole *<input type="text" id="fe-label" maxlength="200" autocomplete="off"></label>
+                <div class="field-editor-row" data-types="numeric_limit meter_reading">
+                    <label data-types="numeric_limit">Minimum<input type="text" id="fe-min" inputmode="text" autocomplete="off" placeholder="bez limitu"></label>
+                    <label data-types="numeric_limit">Maximum<input type="text" id="fe-max" inputmode="text" autocomplete="off" placeholder="bez limitu"></label>
+                    <label>Jednotka<input type="text" id="fe-unit" maxlength="20" autocomplete="off" placeholder="např. °C, bar"></label>
+                </div>
+                <label data-types="radio_yes_no">Závadu hlásit pro
+                    <select id="fe-defect">
+                        <option value="">žádnou odpověď</option>
+                        <option value="Ano">odpověď Ano</option>
+                        <option value="Ne">odpověď Ne</option>
+                    </select>
+                </label>
+                <label class="field-editor-check"><input type="checkbox" id="fe-required"> Povinné pole</label>
+                <div id="fe-error" class="field-error" role="alert" style="display: none;"></div>
+                <div style="display: flex; gap: 10px; margin-top: 12px;">
+                    <button type="button" class="btn btn-success" id="fe-save" data-action="saveField">Přidat pole</button>
+                    <button type="button" class="btn" style="background: #5d6d7e;" data-action="closeEditor">Zrušit</button>
+                </div>
+            </div>
+
             <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 20px 0;">
+            <div id="form-error" class="field-error" role="alert" style="display: none; margin-bottom: 10px;"></div>
             
             <button type="submit" class="btn-primary btn-block">
                 <span class="material-symbols-outlined" style="vertical-align: middle;">save</span> 

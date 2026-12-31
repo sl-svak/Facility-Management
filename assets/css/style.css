@@ -509,3 +509,22 @@ body.app-font-condensed:not(.font-large), body.app-font-system:not(.font-large) 
 .field-editor-row label { flex: 1; min-width: 90px; }
 .field-editor-check input { transform: scale(1.2); margin-right: 6px; }
 .field-error { margin-top: 10px; color: var(--danger); font-weight: bold; }
+
+/* Plány údržby: výběr více zařízení */
+.asset-picker { flex: 1 1 100%; min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main); }
+.asset-picker legend { padding: 0 6px; font-weight: bold; }
+.asset-picker-tools { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.asset-picker-tools input { flex: 1 1 200px; min-width: 0; padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--card-bg); color: var(--text-main); font: inherit; }
+.asset-picker-list { max-height: 280px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 4px; }
+.asset-picker-list label { display: flex; align-items: center; gap: 10px; padding: 10px; border-bottom: 1px solid var(--border-color); cursor: pointer; }
+.asset-picker-list label[hidden] { display: none; }
+.asset-picker-list label span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.asset-picker-list small, .asset-picker-list em, .asset-picker-list p { color: var(--text-muted); }
+.asset-picker-list small { display: block; }
+.asset-picker-list p { margin: 0; padding: 10px; }
+#plan-count { margin-top: 10px; font-weight: bold; }
+
+/* Skryté pole pro soubor, které zůstává dostupné z klávesnice */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+label:focus-within > .visually-hidden { outline: none; }
+label.btn:focus-within { outline: 2px solid var(--info); outline-offset: 2px; }

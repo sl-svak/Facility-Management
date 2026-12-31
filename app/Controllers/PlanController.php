@@ -3,13 +3,7 @@ class PlanController {
     
     public static function index() {
         $deptFilter = Auth::getDepartmentSqlFilter('a');
-        if (Auth::isAdmin()) {
-            $assets = AssetModel::getAll();
-        } else {
-            $currentUser = UserModel::getById($_SESSION['user_id']);
-            $userDepts = $currentUser['departments'] ?? [];
-            $assets = empty($userDepts) ? [] : AssetModel::getAll($userDepts);
-        }
+        $assets = PlanModel::getAssets($deptFilter);
         $templates = FormModel::getAll();
         $rules = PlanModel::getAll($deptFilter);
         
@@ -35,24 +29,37 @@ class PlanController {
         ]);
     }
 
+    // Založí plán pro jedno nebo více zařízení najednou
     public static function create() {
+        $result = '';
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $asset_id = (int)$_POST['asset_id'];
-            $form_template_id = (int)$_POST['form_template_id'];
-            $period_days = (int)$_POST['period_days'];
-            $warning_days = (int)$_POST['warning_days'];
-            
-            // BEZPEČNOSTNÍ OPRAVA (IDOR): Nelze naplánovat kontrolu na cizí zařízení
-            if ($asset_id > 0 && !Auth::canAccessAsset($asset_id)) {
+            $asset_ids = array_unique(array_filter(array_map('intval', array_filter((array)($_POST['asset_ids'] ?? []), 'is_scalar'))));
+            $form_template_id = (int)($_POST['form_template_id'] ?? 0);
+            $period_days = (int)($_POST['period_days'] ?? 0);
+            $warning_days = (int)($_POST['warning_days'] ?? 0);
+
+            // BEZPEČNOSTNÍ OPRAVA (IDOR): Nelze naplánovat kontrolu na cizí nebo smazané zařízení
+            $allowed = array_map('intval', array_column(PlanModel::getAssets(Auth::getDepartmentSqlFilter('a')), 'id'));
+            if (array_diff($asset_ids, $allowed)) {
                 http_response_code(403);
-                die("Bezpečnostní chyba: Nemáte oprávnění k tomuto zařízení.");
+                die("Bezpečnostní chyba: K některému z vybraných zařízení nemáte oprávnění, nebo už neexistuje.");
             }
-            
-            if ($asset_id > 0 && $form_template_id > 0 && $period_days > 0) {
-                PlanModel::create($asset_id, $form_template_id, $period_days, $warning_days);
+
+            $templateIds = array_map('intval', array_column(FormModel::getAll(), 'id'));
+            if ($asset_ids && in_array($form_template_id, $templateIds, true) && $period_days > 0 && $warning_days > 0) {
+                try {
+                    $created = PlanModel::createForAssets($asset_ids, $form_template_id, $period_days, $warning_days);
+                } catch (Throwable $e) {
+                    error_log("Hromadné založení plánů selhalo: " . $e->getMessage());
+                    http_response_code(500);
+                    die("Chyba při ukládání plánů, žádný nebyl vytvořen. Zkuste to prosím znovu.");
+                }
+                $result = '&created=' . $created . '&skipped=' . (count($asset_ids) - $created);
+            } else {
+                $result = '&error=1';
             }
         }
-        header('Location: index.php?page=plans');
+        header('Location: index.php?page=plans' . $result);
         exit;
     }
     

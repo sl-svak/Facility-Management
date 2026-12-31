@@ -1,27 +1,33 @@
-<?php if (!defined('APP_ROOT')) exit; ?>
+<?php if (!defined('APP_ROOT')) exit;
+
+// Které šablony už má zařízení naplánované (id zařízení => [id šablony => true])
+$plannedTemplates = [];
+foreach ($rules as $r) {
+    $plannedTemplates[$r['asset_id']][(int)$r['form_template_id']] = true;
+}
+?>
+
+<?php if (isset($_GET['created'])): $created = max(0, (int)$_GET['created']); $skipped = max(0, (int)($_GET['skipped'] ?? 0)); ?>
+    <div class="card" role="status" style="border-left: 4px solid var(--<?= $created > 0 ? 'success' : 'warning' ?>);">
+        Vytvořeno plánů: <strong><?= $created ?></strong>.
+        <?php if ($skipped > 0): ?>Přeskočeno zařízení: <strong><?= $skipped ?></strong>, plán s touto šablonou už mají. Lhůtu jim změníte v tabulce níže.<?php endif; ?>
+    </div>
+<?php elseif (isset($_GET['error'])): ?>
+    <div class="card" role="alert" style="border-left: 4px solid var(--danger);">Plán se neuložil. Vyberte aspoň jedno zařízení, šablonu a lhůty alespoň 1 den.</div>
+<?php endif; ?>
 
 <!-- Formulář pro vytvoření nového propojení -->
 <div class="card" style="border-top: 4px solid var(--primary);">
     <h3 style="margin-top:0;"><span class="material-symbols-outlined" style="vertical-align: middle;">add_task</span> Přidat nový plán údržby</h3>
-    <p style="color: var(--text-muted); font-size: 0.9em; margin-bottom: 15px;">Zde určujete, který formulář se má u kterého zařízení pravidelně vyplňovat.</p>
+    <p style="color: var(--text-muted); font-size: 0.9em; margin-bottom: 15px;">Zde určujete, který formulář se má u kterých zařízení pravidelně vyplňovat. Stejný plán můžete přiřadit více zařízením najednou.</p>
     
-    <form method="POST" action="index.php?page=plan_create" style="display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end;">
+    <form method="POST" action="index.php?page=plan_create" data-submit="validatePlanForm" style="display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end;">
         <!-- OCHRANA CSRF -->
         <?= Security::csrfField() ?>
 
         <div style="flex: 1; min-width: 200px;">
-            <label style="display: block; font-weight: bold; margin-bottom: 5px; color: var(--text-main);">Zařízení / Stroj *</label>
-            <select name="asset_id" required style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--card-bg); color: var(--text-main);">
-                <option value="">-- Vyberte zařízení --</option>
-                <?php foreach ($assets as $a): ?>
-                    <option value="<?= $a['id'] ?>"><?= htmlspecialchars($a['name']) ?></option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-        
-        <div style="flex: 1; min-width: 200px;">
             <label style="display: block; font-weight: bold; margin-bottom: 5px; color: var(--text-main);">Šablona formuláře *</label>
-            <select name="form_template_id" required style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--card-bg); color: var(--text-main);">
+            <select name="form_template_id" id="plan-template" required style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--card-bg); color: var(--text-main);">
                 <option value="">-- Vyberte formulář --</option>
                 <?php foreach ($templates as $t): ?>
                     <option value="<?= $t['id'] ?>"><?= htmlspecialchars($t['title']) ?></option>
@@ -39,6 +45,27 @@
             <input type="number" name="warning_days" required min="1" placeholder="Např. 2" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; box-sizing: border-box; background: var(--card-bg); color: var(--text-main);">
         </div>
         
+        <fieldset class="asset-picker">
+            <legend>Zařízení / Stroje *</legend>
+            <div class="asset-picker-tools">
+                <input type="search" id="plan-filter" placeholder="Hledat zařízení nebo úsek…" aria-label="Hledat zařízení nebo úsek" autocomplete="off">
+                <button type="button" class="btn" style="background: #5d6d7e;" data-action="selectShownAssets" data-args="[true]">Vybrat zobrazená</button>
+                <button type="button" class="btn" style="background: #5d6d7e;" data-action="selectShownAssets" data-args="[false]">Zrušit výběr zobrazených</button>
+            </div>
+            <div class="asset-picker-list" id="plan-assets">
+                <?php foreach ($assets as $a): ?>
+                    <label>
+                        <input type="checkbox" name="asset_ids[]" value="<?= (int)$a['id'] ?>" data-planned="<?= implode(' ', array_keys($plannedTemplates[$a['id']] ?? [])) ?>">
+                        <span><?= htmlspecialchars($a['name']) ?> <small><?= htmlspecialchars($a['department_name'] ?? 'Bez úseku') ?></small></span>
+                        <em class="asset-planned" hidden>už má plán</em>
+                    </label>
+                <?php endforeach; ?>
+                <p id="plan-empty" <?= $assets ? 'hidden' : '' ?>>Žádné zařízení neodpovídá.</p>
+            </div>
+            <div id="plan-count" role="status">Vybráno zařízení: 0</div>
+            <div id="plan-error" class="field-error" role="alert" style="display: none;"></div>
+        </fieldset>
+
         <div>
             <button type="submit" class="btn btn-primary" style="padding: 10px 25px;"><span class="material-symbols-outlined" style="vertical-align: middle;">save</span> Uložit plán</button>
         </div>

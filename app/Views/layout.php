@@ -1,6 +1,6 @@
 <?php
 require_once APP_ROOT . '/app/Models/SettingModel.php';
-$globalAppName = SettingModel::get('app_name', 'CMMS Cosmonde');
+$globalAppName = SettingModel::get('app_name', 'CMMS');
 $globalFavicon = SettingModel::get('favicon_path', '');
 $globalAppFont = SettingModel::get('app_font', 'default');
 

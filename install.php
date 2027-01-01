@@ -351,7 +351,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
                     INSERT IGNORE INTO settings (setting_key, setting_value) VALUES
-                        ('app_name', 'CMMS Cosmonde'),
+                        ('app_name', 'CMMS'),
                         ('favicon_path', ''),
                         ('module_inspections', '1'),
                         ('module_external_audits', '1'),

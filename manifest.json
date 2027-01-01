@@ -1,5 +1,5 @@
 {
-  "name": "CMMS Cosmonde",
+  "name": "CMMS",
   "short_name": "CMMS",
   "start_url": "index.php?page=dashboard",
   "display": "standalone",

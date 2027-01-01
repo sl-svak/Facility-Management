@@ -25,5 +25,5 @@ define('APP_ROOT', __DIR__ . '/..');
 
 // Výchozí název aplikace (lze přepsat v administraci)
 if (!defined('DEFAULT_APP_NAME')) {
-    define('DEFAULT_APP_NAME', 'CMMS Cosmonde');
+    define('DEFAULT_APP_NAME', 'CMMS');
 }

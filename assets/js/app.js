@@ -1,5 +1,5 @@
 /**
- * CMMS Cosmonde - Hlavni JavaScript
+ * CMMS - Hlavni JavaScript
  * Zajistuje interaktivitu celeho systemu (podpisy, komprese fotek, modaly, ochranu formularu)
  */
 

@@ -16,19 +16,20 @@ Lehká, rychlá a mobilní webová aplikace pro digitální řízení údržby, 
 *   **Vlastní výstupní šablony:** Tiskové formuláře vázané na konkrétní zařízení, které nahrazují papírové evidenční záznamy. Do šablony lze vybrat jen parametry z kontrolních formulářů přiřazených k zařízení, nastavit jejich pořadí a názvy pro tisk. Šablonu lze zkopírovat na jiné zařízení, které používá stejné kontrolní formuláře. Stále lze vytisknout i kompletní formulář.
 *   **Externí revize a dodavatelé:** Plány revizí navázané na zařízení (interval, upozornění předem, termín přesně na den nebo do konce měsíce), evidence dodavatelů, zápis provedení revize a nahrání PDF protokolu. Semafor propadlých a blížících se termínů je na dashboardu.
 *   **Chytrý Dashboard a plánování:** Přehledná nástěnka se "semaforem údržby", který automaticky hlídá termíny a upozorňuje na propadlé kontroly. Systém umí chytře pracovat s 5denním provozem a automaticky přesouvat víkendové termíny na pondělí. Jeden plán údržby lze přiřadit více zařízením najednou. Zobrazuje zařízení v provozu / celkem.
+*   **Vyhodnocení po týdnech a měsících:** Souhrn splněných, pozdních a vynechaných kontrol, délky kontrol, vývoje naměřených hodnot a závad, s upozorněním, na co se zaměřit. Vedoucí vyhodnocení potvrdí se závěrem, výsledek se trvale uloží a nepotvrzené období připomene Dashboard. Lze uložit i jako PDF.
 *   **Moduly:** Kontroly, tikety, externí revize a výstupní šablony lze v Nastavení jednotlivě vypnout. Data v databázi zůstávají zachována.
 *   **Role a přístupová práva:** Tříúrovňový systém (Administrátor, Manažer, Technik) pro bezpečné oddělení pravomocí.
 
 ## 🔒 Zabezpečení
 
 *   **Přihlášení:** hesla minimálně 12 znaků (velká, malá písmena a číslice), omezení počtu neúspěšných pokusů (5 pro jméno z jedné IP a 30 pro celou IP za 15 minut), ochrana proti zjišťování existujících účtů a bezpečnostní deník přihlášení (záznamy se po 180 dnech mažou).
-*   **Relace:** automatické odhlášení po 2 hodinách nečinnosti a nejpozději po 12 hodinách od přihlášení. Odhlášení probíhá přes formulář s CSRF tokenem.
+*   **Relace:** automatické odhlášení po 2 hodinách nečinnosti a nejpozději po 12 hodinách od přihlášení. Odhlášení probíhá přes formulář s CSRF tokenem. Změna hesla ukončí všechna ostatní přihlášení téhož účtu.
 *   **Bezpečnostní deník:** zaznamenává přihlášení, pokusy při zablokování, útočný kód v adresách a přístupy bez oprávnění. Sám vyhodnotí, zda šlo o překlep, podezřelé chování, nebo útok, a poradí, co s tím.
 *   **Oprávnění:** tři role (administrátor, manažer, technik) a oddělení dat podle úseků. Manažer a technik vidí a upravují jen zařízení, plány, šablony a soubory ze svých úseků. Smazat úsek, který má zařízení, nelze.
 *   **CSRF a mazání:** všechny změny dat a mazání probíhají přes POST s CSRF tokenem.
 *   **Content Security Policy:** skripty se spouštějí jen z vlastního serveru (bez `unsafe-inline`). Veškerá obsluha stránek je v souborech `assets/js/`.
 *   **Soubory a obrázky:** nahrané fotografie, podpisy a PDF protokoly se ověřují (podpisy a fotografie se překreslují na serveru). Zobrazují se jen přes řízený přístup po přihlášení.
-*   **Soukromí:** QR kódy se generují přímo na serveru, žádná data se neposílají třetím stranám.
+*   **Soukromí:** QR kódy se generují přímo na serveru a provozní data se neposílají třetím stranám. Ikony a volitelné písmo se načítají z Google Fonts.
 
 ## 🛠 Technologie
 

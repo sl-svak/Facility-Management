@@ -91,6 +91,10 @@ $page = $_GET['page'] ?? 'dashboard';
 // Podezřelé adresy se zapisují do bezpečnostního deníku; odmítnutí přístupu (403) přihlášenému
 // uživateli zapíše jedno společné místo na konci požadavku.
 SecurityLogModel::inspectRequest($page);
+
+// Aplikace v adrese pole nepoužívá; podvržené ?name[]=x by jinak skončilo chybou 500
+$_GET = array_filter($_GET, 'is_string');
+$page = is_string($page) ? $page : 'dashboard';
 $securityEvent = 'forbidden';
 register_shutdown_function(function () use ($page, &$securityEvent) {
     if (http_response_code() === 403 && !empty($_SESSION['user_id'])) {

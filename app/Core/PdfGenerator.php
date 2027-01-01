@@ -49,6 +49,11 @@ class PdfGenerator {
             if (!preg_match('#^data:image/(png|jpe?g|gif);base64,#i', $value)) {
                 return '<i>[Formát obrázku v PDF není podporován]</i>';
             }
+            // Rozhoduje skutečný obsah, ne hlavička: mPDF by jinak zpracovalo i podvržené SVG
+            $info = @getimagesizefromstring((string)base64_decode(substr($value, strpos($value, ',') + 1), true));
+            if ($info === false || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF], true) || $info[0] * $info[1] > 40000000) {
+                return '<i>[Neplatná obrazová data]</i>';
+            }
             $safeSrc = htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
             return '<img src="' . $safeSrc . '" height="' . $maxHeightPx . '" style="margin-right: 8px;" />';
         }

@@ -17,6 +17,17 @@ class Auth {
     // Platný hash náhodného hesla - slouží k vyrovnání doby odpovědi, když uživatel neexistuje
     const DUMMY_HASH = '$2y$10$XL6XieZLHmuOZqelFtbxLeV/Kd2ed5ezwr1BCex0liD/zZaq9iwlO';
 
+    // Od PHP 8.4 je výchozí náročnost hesel vyšší (12 místo 10). Falešný hash musí mít stejnou,
+    // jinak by rychlejší odpověď prozradila, že účet neexistuje.
+    private static function dummyHash() {
+        return PHP_VERSION_ID >= 80400 ? str_replace('$2y$10$', '$2y$12$', self::DUMMY_HASH) : self::DUMMY_HASH;
+    }
+
+    /** Otisk hesla v relaci: po změně hesla skončí všechna ostatní přihlášení téhož účtu. */
+    public static function passwordStamp($hash) {
+        return hash('sha256', (string)$hash);
+    }
+
     /**
      * Zjištění IP adresy klienta.
      * Hlavička X-Forwarded-For se bere v úvahu jen tehdy, když požadavek přišel z privátní/lokální
@@ -89,14 +100,21 @@ class Auth {
         // Pro neexistující účet se ověří falešný hash, aby odpověď netrvala znatelně kratší
         // a nešlo tak zjišťovat, která uživatelská jména existují.
         if (!$user) {
-            password_verify((string)$password, self::DUMMY_HASH);
+            password_verify((string)$password, self::dummyHash());
         }
 
         if ($user && password_verify($password, $user['password'])) {
             $log = $pdo->prepare("INSERT INTO login_logs (ip_address, username, status, user_agent) VALUES (?, ?, 'success', ?)");
             $log->execute([$ip, $logName, $userAgent]);
 
+            // Starší heslo se přepočte na současnou náročnost
+            if (password_needs_rehash($user['password'], PASSWORD_DEFAULT)) {
+                $user['password'] = password_hash($password, PASSWORD_DEFAULT);
+                $pdo->prepare("UPDATE users SET password = ? WHERE id = ?")->execute([$user['password'], $user['id']]);
+            }
+
             $_SESSION['user_id'] = $user['id'];
+            $_SESSION['password_stamp'] = self::passwordStamp($user['password']);
             $_SESSION['login_at'] = time();
             $_SESSION['last_activity'] = time();
             $_SESSION['username'] = $user['username'];
@@ -154,7 +172,7 @@ class Auth {
         $_SESSION['last_activity'] = $now;
 
         $pdo = Database::getConnection();
-        $stmt = $pdo->prepare("SELECT role, is_active, force_password_change FROM users WHERE id = ?");
+        $stmt = $pdo->prepare("SELECT role, is_active, force_password_change, password FROM users WHERE id = ?");
         $stmt->execute([$_SESSION['user_id']]);
         $user = $stmt->fetch();
 
@@ -162,6 +180,14 @@ class Auth {
             self::logout();
             return false;
         }
+
+        // Relace z doby před zavedením otisku ho dostane při prvním požadavku
+        $stamp = self::passwordStamp($user['password']);
+        if (!hash_equals($_SESSION['password_stamp'] ?? $stamp, $stamp)) {
+            self::logout();
+            return false;
+        }
+        $_SESSION['password_stamp'] = $stamp;
 
         $_SESSION['role'] = $user['role'];
         $_SESSION['force_password_change'] = $user['force_password_change'];

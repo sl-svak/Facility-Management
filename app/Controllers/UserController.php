@@ -77,6 +77,9 @@ class UserController {
         $updateStmt = $pdo->prepare("UPDATE users SET password = ?, force_password_change = 0 WHERE id = ?");
         $updateStmt->execute([$newHash, $userId]);
 
+        // Toto přihlášení pokračuje, ostatní (jiný telefon, zapomenutý počítač) skončí
+        session_regenerate_id(true);
+        $_SESSION['password_stamp'] = Auth::passwordStamp($newHash);
         $_SESSION['force_password_change'] = false; 
         $_SESSION['profile_success'] = 'Heslo bylo úspěšně změněno. Nyní můžete pokračovat v práci.';
         header('Location: index.php?page=profile'); exit;

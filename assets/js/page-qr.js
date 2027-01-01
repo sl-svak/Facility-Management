@@ -26,15 +26,26 @@
         stopBtn.style.display = isRunning() ? '' : 'none';
     }
 
+    // Kód obsahuje buď celou webovou adresu, nebo jen samotný HASH z databáze. Z adresy se použije jen
+    // HASH a otevře se vždy tento web, aby podvržená nálepka neodvedla technika na cizí stránku.
+    function deviceHash(text) {
+        if (!/^[a-z][a-z0-9+.-]*:/i.test(text)) return text;
+        try { return new URL(text).searchParams.get('hash') || ''; } catch (e) { return ''; }
+    }
+
     async function onCode(text) {
         if (done) return; // kamera může tentýž kód ohlásit vícekrát
+        const hash = deviceHash(text.trim());
+        if (!hash) {
+            show('Tento QR kód nepatří žádnému zařízení v systému.', true);
+            return;
+        }
         done = true;
         show('Kód načten, otevírám zařízení…', false);
         if (navigator.vibrate) navigator.vibrate([150]);
         try { if (isRunning()) await reader.stop(); } catch (e) { /* stránka se stejně opouští */ }
 
-        // Kód obsahuje buď celou webovou adresu, nebo jen samotný HASH z databáze
-        window.location.href = /^https?:\/\//i.test(text) ? text : 'index.php?page=scan&hash=' + encodeURIComponent(text);
+        window.location.href = 'index.php?page=scan&hash=' + encodeURIComponent(hash);
     }
 
     function cameraError(error) {

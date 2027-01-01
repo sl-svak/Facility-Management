@@ -193,7 +193,7 @@ class InspectionController {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $asset_id         = (int)($_POST['asset_id'] ?? 0);
             $form_template_id = (int)($_POST['form_template_id'] ?? 0);
-            $duration_seconds = (int)($_POST['duration_seconds'] ?? 0);
+            $duration_seconds = max(0, min(86400, (int)($_POST['duration_seconds'] ?? 0)));
             $technician_id    = $_SESSION['user_id'] ?? null;
 
             if (!Auth::canAccessAsset($asset_id)) {

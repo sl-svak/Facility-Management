@@ -546,3 +546,22 @@ label.btn:focus-within { outline: 2px solid var(--info); outline-offset: 2px; }
 .sec-head { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 4px; }
 .sec-time, .sec-meta { color: var(--text-muted); font-size: 0.9em; }
 .sec-time { margin-left: auto; }
+
+/* Vyhodnocení kontrol */
+.ev-nav { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.ev-gap { flex: 1; }
+.btn.ev-off { background: #5d6d7e; }
+.ev-table { font-size: 0.9em; }
+.ev-table th, .ev-table td { padding: 8px 10px; vertical-align: top; }
+.ev-bad { color: #c0392b; font-weight: bold; }
+.ev-warn { color: #a85b00; font-weight: bold; }
+.ev-focus { padding: 10px 14px; margin-bottom: 10px; border: 1px solid var(--border-color); border-left: 5px solid #5d6d7e; border-radius: 4px; overflow-wrap: anywhere; }
+.ev-focus.ev-l2 { border-left-color: #d68910; }
+.ev-focus.ev-l3 { border-left-color: #c0392b; }
+.ev-more { cursor: pointer; font-weight: bold; margin-bottom: 10px; }
+body.theme-dark .ev-bad { color: #ff8a80; }
+body.theme-dark .ev-warn { color: #ffc266; }
+@media (prefers-color-scheme: dark) {
+    body:not(.theme-light) .ev-bad { color: #ff8a80; }
+    body:not(.theme-light) .ev-warn { color: #ffc266; }
+}

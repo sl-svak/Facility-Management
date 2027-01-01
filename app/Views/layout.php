@@ -95,6 +95,9 @@ $currentPage = $_GET['page'] ?? 'dashboard';
                 <?php if ($modOutputTemplates): ?>
                     <li><a href="index.php?page=output_templates" class="<?= (strpos((string)$currentPage, 'output_template') === 0) ? 'active' : '' ?>"><span class="material-symbols-outlined">description</span> <span class="text">Výstupní šablony</span></a></li>
                 <?php endif; ?>
+                <?php if ($modInspections): ?>
+                    <li><a href="index.php?page=evaluation" class="<?= ($currentPage === 'evaluation') ? 'active' : '' ?>"><span class="material-symbols-outlined">analytics</span> <span class="text">Vyhodnocení</span></a></li>
+                <?php endif; ?>
                 <li><a href="index.php?page=reports" class="<?= ($currentPage === 'reports') ? 'active' : '' ?>"><span class="material-symbols-outlined">picture_as_pdf</span> <span class="text">PDF Reporty</span></a></li>
             <?php endif; ?>
 

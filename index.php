@@ -284,6 +284,8 @@ switch ($page) {
     case 'output_template_copy':        Auth::requireRole(['admin', 'manager']); OutputTemplateController::copy(); break;
     case 'output_template_delete':      Auth::requireRole(['admin', 'manager']); OutputTemplateController::delete(); break;
 
+    case 'evaluation':                  Auth::requireRole(['admin', 'manager']); EvaluationController::index(); break;
+    case 'evaluation_pdf':              Auth::requireRole(['admin', 'manager']); EvaluationController::pdf(); break;
     case 'reports':                     Auth::requireRole(['admin', 'manager']); ReportController::index(); break;
     case 'report_generate':             Auth::requireRole(['admin', 'manager']); ReportController::generate(); break;
 

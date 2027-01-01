@@ -158,12 +158,13 @@ document.addEventListener('DOMContentLoaded', function() {
         inspectionForm.addEventListener('input', saveFormData);
         inspectionForm.addEventListener('change', saveFormData);
 
-        let secondsCount = 0;
+        // Měří se skutečný uplynulý čas: při zamknutém telefonu prohlížeč časovač zastaví
+        const startedAt = Date.now();
         const durationInput = document.getElementById('durationSeconds');
         const timerDisplay = document.getElementById('timerDisplay');
         if (durationInput && timerDisplay) {
             setInterval(() => {
-                secondsCount++; 
+                const secondsCount = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
                 durationInput.value = secondsCount;
                 timerDisplay.textContent = String(Math.floor(secondsCount / 60)).padStart(2, '0') + ':' + String(secondsCount % 60).padStart(2, '0');
             }, 1000);

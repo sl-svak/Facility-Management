@@ -94,6 +94,7 @@ try {
 
     $statements = [
         SecurityLogModel::TABLE_SQL,
+        EvaluationReviewModel::TABLE_SQL,
 
         "CREATE TABLE IF NOT EXISTS audit_categories (
             id INT AUTO_INCREMENT PRIMARY KEY,

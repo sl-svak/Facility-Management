@@ -13,6 +13,16 @@ $extAttention = array_merge($external_lights['red'] ?? [], $external_lights['yel
     <p class="text-muted" style="margin-bottom: 0;">Toto je váš řídící panel. Zde vidíte aktuální stav systému a poslední provedené úkony techniků.</p>
 </div>
 
+<?php foreach ($pendingEvaluations ?? [] as $x): ?>
+<div class="card card-accent-warning card-header-row ev-pending">
+    <div>
+        <strong>Vyhodnocení za <?= htmlspecialchars($x['label'], ENT_QUOTES, 'UTF-8') ?> čeká na potvrzení</strong><br>
+        <span class="text-muted"><?= htmlspecialchars($x['range'], ENT_QUOTES, 'UTF-8') ?><?= $x['missing'] !== '' ? ' · zbývá: ' . htmlspecialchars($x['missing'], ENT_QUOTES, 'UTF-8') : '' ?></span>
+    </div>
+    <a class="btn" href="index.php?page=evaluation&amp;mode=<?= $x['mode'] ?>&amp;date=<?= $x['date'] ?><?= $x['departmentId'] ? '&amp;dept=' . (int)$x['departmentId'] : '' ?>">Otevřít vyhodnocení</a>
+</div>
+<?php endforeach; ?>
+
 <!-- Statistické karty -->
 <div class="stats-grid">
     <div class="card stat-card stat-info">

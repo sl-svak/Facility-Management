@@ -53,13 +53,18 @@ class EvaluationModel {
         return strtotime(sprintf('%+d %s', $count, $mode === 'month' ? 'months' : 'weeks'), $start);
     }
 
-    private static function periodLabel($mode, $start) {
+    public static function periodLabel($mode, $start) {
         return $mode === 'month' ? self::$months[(int)date('n', $start)] . ' ' . date('Y', $start) : (int)date('W', $start) . '. týden ' . date('o', $start);
     }
 
     // Hranice dne v podobě pro porovnání s created_at
     private static function sqlTime($day, $shiftHour) {
         return date('Y-m-d', $day) . ' ' . sprintf('%02d:00:00', $shiftHour);
+    }
+
+    /** Začátek a konec období pro porovnání s created_at. */
+    public static function sqlBounds(array $p) {
+        return [self::sqlTime($p['from'], $p['shift']), self::sqlTime($p['to'], $p['shift'])];
     }
 
     // ------------------------------------------------------------------ výpočty

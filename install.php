@@ -324,6 +324,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
                     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+                    CREATE TABLE IF NOT EXISTS evaluation_reviews (
+                        id INT AUTO_INCREMENT PRIMARY KEY,
+                        period_mode VARCHAR(10) NOT NULL,
+                        period_from DATE NOT NULL,
+                        scope TEXT NOT NULL,
+                        scope_hash CHAR(32) NOT NULL,
+                        scope_label TEXT NOT NULL,
+                        note TEXT NOT NULL,
+                        report_json MEDIUMTEXT NOT NULL,
+                        reviewer_id INT NULL,
+                        reviewer_name VARCHAR(200) NOT NULL,
+                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                        UNIQUE KEY uq_evaluation_review (period_mode, period_from, scope_hash),
+                        FOREIGN KEY (reviewer_id) REFERENCES users(id) ON DELETE SET NULL
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
                     CREATE TABLE IF NOT EXISTS settings (
                         setting_key VARCHAR(50) PRIMARY KEY,
                         setting_value TEXT NOT NULL

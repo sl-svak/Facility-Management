@@ -166,7 +166,18 @@ class DashboardController {
             $stats['ext_overdue_or_soon'] = count($external_lights['red']) + count($external_lights['orange']);
         }
 
+        // Připomínka nepotvrzeného vyhodnocení; její chyba nesmí Dashboard shodit
+        $pendingEvaluations = [];
+        if ($modInspections && Auth::isManager()) {
+            try {
+                $pendingEvaluations = EvaluationReviewModel::getPending(Auth::getDepartmentSqlFilter('a'), max(0, min(23, (int)SettingModel::get('shift_start_hour', 0))));
+            } catch (Throwable $e) {
+                error_log('Připomínka vyhodnocení selhala: ' . $e->getMessage());
+            }
+        }
+
         renderView('dashboard', [
+            'pendingEvaluations' => $pendingEvaluations,
             'pageTitle' => 'Dashboard - Přehled',
             'stats' => $stats,
             'recent_inspections' => $recent_inspections,

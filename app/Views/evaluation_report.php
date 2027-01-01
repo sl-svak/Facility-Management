@@ -29,7 +29,11 @@ $tickets = $report['tickets'];
 $weekdays = [1 => 'po', 'út', 'st', 'čt', 'pá', 'so', 'ne'];
 ?>
 <?php if ($forPdf): ?><h1>Vyhodnocení kontrol – <?= $h($p['label']) ?></h1><?php endif; ?>
-<?php $open($forPdf ? 'Souhrn' : 'Vyhodnocení: ' . $h($p['label']), $h($p['range']) . ($departmentId ? ', úsek ' . $h($departments[$departmentId]) : '') . '. ' . ($p['finished'] ? '' : '<strong>Období ještě neskončilo, čísla nejsou konečná.</strong>')); ?>
+<?php if ($review): ?>
+<div class="ev-review"><strong>Potvrzeno</strong> <?= date('j. n. Y H:i', strtotime($review['created_at'])) ?>, <?= $h($review['reviewer_name']) ?><br>
+<strong>Závěr:</strong> <?= $review['note'] !== '' ? nl2br($h($review['note'])) : 'bez poznámky' ?></div>
+<?php endif; ?>
+<?php $open($forPdf ? 'Souhrn' : 'Vyhodnocení: ' . $h($p['label']), $h($p['range']) . ($scopeLabel !== '' ? ', úsek: ' . $h($scopeLabel) : '') . '. ' . ($p['finished'] ? '' : '<strong>Období ještě neskončilo, čísla nejsou konečná.</strong>')); ?>
 <?php
 $summary = [
     ['Provedené kontroly', $now['checks'], $prev['checks']],
